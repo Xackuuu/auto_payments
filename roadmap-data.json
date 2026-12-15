@@ -1,0 +1,2538 @@
+{
+  "databases" : {
+    "subTopics" : {
+      "NoSQL" : {
+        "subItems" : {
+          "CQRS и Event Sourcing паттерны" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "MongoDB: document model, aggregation pipeline, indexing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "CAP theorem и BASE model" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Cassandra: partitioning, consistency levels" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Redis: data types, persistence (RDB, AOF), pub/sub, clustering" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Когда использовать NoSQL vs SQL" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Elasticsearch: indexing, query DSL, aggregations" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "SQL (PostgreSQL)" : {
+        "subItems" : {
+          "Stored procedures и triggers" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Indexes: B-tree, Hash, GiST, GIN, BRIN" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Materialized views" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Query optimization и EXPLAIN ANALYZE" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Database replication (master-slave, master-master)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Transactions и isolation levels (READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Locking mechanisms (row-level, table-level)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Partitioning и sharding" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "MVCC в PostgreSQL" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Window functions и CTE" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Connection pooling (HikariCP, PgBouncer)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Backup и recovery strategies" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "PostgreSQL Advanced" : {
+        "subItems" : {
+          "EXPLAIN ANALYZE — как читать execution plan, анализ bottleneck" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "N+1 problem — почему lazy loading вызывает N+1, как @EntityGraph и JOIN FETCH решают проблему" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "@EntityGraph — загрузка связанных объектов в одном запросе" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Connection pooling tuning — HikariCP, PgBouncer" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Query optimization — indexes, partitioning, materialized views" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "JOIN FETCH — LEFT JOIN FETCH для предотвращения N+1" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Redis Deep Dive" : {
+        "subItems" : {
+          "Pub/Sub и Streams — асинхронная коммуникация" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "TTL — как работает expiration, почему важно устанавливать TTL для всех ключей" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Data types: strings, hashes, lists, sets, sorted sets — когда какой тип использовать" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Clustering и репликация" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Persistence: RDB (snapshot) vs AOF (append-only) — разница, когда что выбирать" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Spring Data Redis — Lettuce vs Jedis, настройка CacheManager" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Database Patterns" : {
+        "subItems" : {
+          "Database migration strategies" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Read/Write separation" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Specification pattern" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Unit of Work" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Query caching strategies" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Connection pooling tuning" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Repository pattern" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "advanced" : {
+    "subTopics" : {
+      "Reactive Programming" : {
+        "subItems" : {
+          "RxJava" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Spring WebFlux" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Reactive Streams (Publisher, Subscriber, Subscription, Processor)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Backpressure handling" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Schedulers и thread pools в reactive" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Reactive Manifesto" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Project Reactor (Mono, Flux)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Mixing reactive и imperative code" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Machine Learning & AI Integration" : {
+        "subItems" : {
+          "ONNX Runtime for Java" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "AI-powered applications" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Vector databases (pgvector, Milvus)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "ML basics для разработчиков" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Integrating ML models в Java приложения" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Native & GraalVM" : {
+        "subItems" : {
+          "Use cases для native images" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Quarkus vs Spring Boot Native" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Native compilation (Spring Boot Native)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Performance characteristics" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "GraalVM architecture" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Reflection и native-image configuration" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Blockchain & Web3" : {
+        "subItems" : {
+          "Integration с blockchain APIs" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Web3j для Java" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Blockchain fundamentals" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Smart contracts (Solidity basics)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "testing" : {
+    "subTopics" : {
+      "Unit Testing" : {
+        "subItems" : {
+          "Test doubles: stub, mock, fake, spy" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Testing private methods (не рекомендуется)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Testing exceptions и time-based code" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Mockito: @Mock, @InjectMocks, when/thenReturn, verify" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Test coverage metrics (line, branch, mutation)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Arrange-Act-Assert pattern" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "JUnit 5: @Test, @BeforeEach, @Nested, parameterized tests" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Integration Testing" : {
+        "subItems" : {
+          "Test containers (PostgreSQL, Redis, Kafka)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Embedded servers для тестирования" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Database migration в тестах" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "@SpringBootTest, @DataJpaTest, @WebMvcTest" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Test database setup и teardown" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Contract testing (Pact)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "E2E & Performance" : {
+        "subItems" : {
+          "Performance profiling и bottleneck analysis" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "JMeter / k6 для load testing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Gatling" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Cypress" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Selenium / Playwright для browser testing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Benchmarking с JMH (Java Microbenchmark Harness)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Advanced Testing" : {
+        "subItems" : {
+          "Test profiles — переключение между H2, Testcontainers, real DB" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Database testing — тестирование с реальными БД, migration testing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Chaos engineering — принципы, зачем нужно" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Когда property-based testing лучше example-based" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Mutation score — какой score считается хорошим, как улучшить тесты" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Killing mutants — как писать тесты которые убивают мутанты" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Mutation types — equal, conditional, boolean, numeric мутации" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Testcontainers — тестирование с реальными БД и брокерами" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Fault injection — внедрение ошибок для тестирования" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Chaos testing best practices — безопасный chaos testing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Mutation testing (PIT) — как работает, зачем нужно, почему простое покрытие недостаточно" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "jqwik — property tests, генераторы данных, арбитры" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "PIT (Pitest) — настройка mutation testing, какие мутации проверять" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Property-based testing — что это такое, чем отличается от example-based testing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Shrinking — как jqwik находит минимальный контрпример" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Testcontainers best practices — управление жизненным циклом" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Generators — генерация тестовых данных, custom generators" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Resilience testing — тестирование устойчивости системы" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Message broker testing — тестирование с RabbitMQ/Kafka" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Chaos Monkey — имитация случайных сбоев" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "build-cicd" : {
+    "subTopics" : {
+      "CI/CD" : {
+        "subItems" : {
+          "Canary deployment" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Infrastructure as Code (Terraform, Ansible)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "GitHub Actions" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Blue-Green deployment" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "GitLab CI" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Docker build и push в pipeline" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Artifact management (Nexus, Artifactory)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Jenkins: pipelines, shared libraries, agents" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Rollback strategies" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Code Quality" : {
+        "subItems" : {
+          "SonarQube / SonarCloud" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Code review best practices" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Pre-commit hooks (git hooks, Husky)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Checkstyle, PMD, SpotBugs" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "OWASP Dependency-Check" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Build Tools" : {
+        "subItems" : {
+          "Custom plugins и scripts" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Dependency management strategies" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Maven: lifecycle, plugins, multi-module projects, dependency management" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Build profiles и environments" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Gradle: build.gradle, task graph, dependency configurations" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Infrastructure as Code & GitOps" : {
+        "subItems" : {
+          "GitOps — принципы, зачем нужно" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Terraform state — управление state файлом" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "ArgoCD — настройка, как работает, деплой" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Terraform workspaces — несколько окружений" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "ArgoCD health checks — проверка health приложений" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Helm in CI/CD — деплой через Helm" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Terraform resources — создание ресурсов, lifecycle" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Terraform variables, outputs, locals" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Terraform data sources — чтение внешних данных" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Terraform providers — AWS, GCP, Azure" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Kubernetes deploy из CI/CD — GitHub Actions + kubectl" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "ArgoCD sync policies — auto-sync, manual sync, prune" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Rollback strategies — откат деплоев в Kubernetes" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "ArgoCD applications — создание, sync policies" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Terraform — Infrastructure as Code, как работает" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Image tags — управление тегами (latest, semver, SHA)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Terraform modules — создание и использование" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "message-brokers" : {
+    "subTopics" : {
+      "RabbitMQ" : {
+        "subItems" : {
+          "Exchange types: direct, fanout, topic, headers" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Spring AMQP integration (@RabbitListener)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Queues, bindings, routing keys" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Consumer prefetch и rate limiting" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Message acknowledgment и dead letter queues" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "High availability (mirrored queues, quorum queues)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Publisher confirms" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Message persistence и durability" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Messaging Patterns" : {
+        "subItems" : {
+          "Pub/Sub vs Point-to-Point" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Event-driven architecture" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Outbox pattern" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Dead letter queue handling" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Event sourcing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Publisher confirms — как убедиться что сообщение дошло до broker" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Idempotent consumers" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Consumer prefetch и rate limiting — контроль скорости потребления" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "High availability — mirrored queues, quorum queues" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Spring AMQP integration — @RabbitListener, AmqpTemplate" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Saga pattern (orchestration vs choreography)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "CQRS (Command Query Responsibility Segregation)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Message persistence и durability — durable exchange, durable queue" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Apache Kafka" : {
+        "subItems" : {
+          "Kafka cluster administration" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Schema Registry (Avro, JSON Schema)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Kafka Streams API" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Kafka Connect" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Spring Kafka integration" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Topics, partitions, replicas" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Consumer groups и offset management" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Producer acks и delivery guarantees (at-most-once, at-least-once, exactly-once)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Compaction и retention policies" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Exactly-once semantics (transactional producer, idempotent producer)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "soft-skills" : {
+    "subTopics" : {
+      "Leadership" : {
+        "subItems" : {
+          "Technical debt management" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Architecture decision making" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Estimation and planning" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Risk assessment" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Code quality standards и enforcement" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Tech lead responsibilities" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Driving best practices в команде" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Handling technical conflicts" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "System Design" : {
+        "subItems" : {
+          "System design interviews patterns" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Requirements gathering (functional и non-functional)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Building scalable systems from scratch" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Data modeling at scale" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Trade-off analysis" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Designing for failure" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Capacity estimation" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Communication" : {
+        "subItems" : {
+          "Code review culture" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Mentoring junior developers" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Presenting technical solutions" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Technical writing (RFC, ADR — Architecture Decision Records)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Cross-team collaboration" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Stakeholder communication" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "microservices" : {
+    "subTopics" : {
+      "Architecture" : {
+        "subItems" : {
+          "Configuration management (Spring Cloud Config, Consul)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Service-to-service authentication (mTLS, JWT)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "API Gateway pattern (Spring Cloud Gateway, Kong)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Circuit breaker pattern (Resilience4j, Hystrix)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Monolith vs Microservices trade-offs" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Load balancing (Spring Cloud LoadBalancer, NGINX)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Service decomposition strategies (DDD, bounded contexts)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Service discovery (Eureka, Consul, K8s)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Contract testing (Pact)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Distributed tracing (Zipkin, Jaeger, Micrometer)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Data in Microservices" : {
+        "subItems" : {
+          "Eventual consistency" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Data synchronization между сервисами" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "CQRS и Event Sourcing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Saga pattern (orchestration и choreography)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Distributed transactions (2PC, TCC)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Database per service pattern" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "API Gateway & Resilience" : {
+        "subItems" : {
+          "Retry with exponential backoff — повтор запросов с увеличением задержки" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Circuit breaker для gateway — защита от перегрузки" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Error handling в распределённых системах — errorCode, traceId, cause" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "API Gateway pattern — зачем нужен, какие проблемы решает (аутентификация, rate limiting, monitoring)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Fallback strategies — что делать когда сервис недоступен" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Context propagation — передача trace ID между сервисами (HTTP headers, message headers)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Timeout management — настройка таймаутов для вызовов между сервисами" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Spring Cloud Gateway — маршрутизация, фильтры, трансформация запросов/ответов" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Rate limiting — token bucket algorithm, Redis-based rate limiting" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Resilience" : {
+        "subItems" : {
+          "Caching strategies (Redis, Caffeine)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Resilience4j library" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Circuit breaker, bulkhead, rate limiter, retry patterns" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Graceful degradation" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Chaos engineering (Chaos Monkey)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Health checks и readiness probes" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "spring" : {
+    "subTopics" : {
+      "Spring MVC" : {
+        "subItems" : {
+          "DispatcherServlet — центральный сервлет" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "CORS configuration" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "REST API best practices (status codes, HATEOAS)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "@RequestBody, @ResponseBody, @PathVariable, @RequestParam" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "HTTP message converters (Jackson, etc.)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Content negotiation" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Validation: @Valid, Bean Validation (Hibernate Validator)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Global exception handling patterns" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Exception handling: @ControllerAdvice, @ExceptionHandler" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Spring WebFlux (reactive web)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Filter, Interceptor, HandlerMapping" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Controller methods: @GetMapping, @PostMapping, etc." : {
+            "practice" : false,
+            "theory" : false
+          },
+          "File upload и download" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Spring Data JPA / Hibernate" : {
+        "subItems" : {
+          "Fetch types: EAGER vs LAZY" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Database migrations: Flyway, Liquibase" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Pagination и Specification API" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Optimistic locking (@Version) vs Pessimistic locking" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Type converters и AttributeConverter" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Cascade types и orphanRemoval" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Dirty checking и flush" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Spring Data JPA repositories: custom queries, @Query" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Second-level cache (Ehcache, Hibernate Cache)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "@OneToMany, @ManyToOne, @OneToOne, @ManyToMany" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "JPA lifecycle entities: new, managed, detached, removed" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "@Entity, @Table, @Id, @GeneratedValue" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Transactional management: @Transactional (propagation, isolation, rollbackFor)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Entity listeners и callbacks" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "N+1 problem и способы решения (@EntityGraph, JOIN FETCH)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Spring Boot" : {
+        "subItems" : {
+          "Profiles (dev, prod, test и т.д.)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Spring Boot starters" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "application.properties / application.yml" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Externalized configuration" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Auto-configuration и @EnableAutoConfiguration" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "DevTools" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Flyway / Liquibase integration" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Custom actuators" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Actuator: health, metrics, info endpoints" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Embedded servers (Tomcat, Jetty, Undertow)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Spring Boot Test — @SpringBootTest, @WebMvcTest, @DataJpaTest" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Spring Core" : {
+        "subItems" : {
+          "Bean lifecycle и BeanFactory vs ApplicationContext" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Bean scopes: singleton, prototype, request, session, application, websocket" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "AOP: AspectJ, @Aspect, @Before, @After, @Around" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "@Component, @Service, @Repository, @Controller, @RestController" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "DI (Dependency Injection) — constructor, field, setter" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "BeanPostProcessor, BeanFactoryPostProcessor" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "IoC (Inversion of Control) контейнер" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Spring Expression Language (SpEL)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "@Autowired, @Qualifier, @Primary" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Event-driven architecture в Spring" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Resource abstraction и PropertySource" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "@Configuration, @Bean" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Spring Security" : {
+        "subItems" : {
+          "Custom authentication provider" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "CORS, CSRF protection" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Role-based and attribute-based access control (RBAC/ABAC)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "JWT (JSON Web Tokens) — реализация" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "LDAP authentication" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Authentication vs Authorization" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Method security: @PreAuthorize, @PostAuthorize, @Secured" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Security headers и best practices" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "UserDetailsService, UserDetails" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "PasswordEncoder (BCrypt, SCrypt, PBKDF2, Argon2)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Session management (stateless vs stateful)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "SecurityFilterChain и filter chain" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "OAuth2 / OIDC — roles, scopes, clients" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Scheduling & Resilience" : {
+        "subItems" : {
+          "Resilience4j library — интеграция с Spring Boot" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Circuit breaker — паттерн (closed → open → half-open), когда и почему переключать состояния" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Rate limiter — ограничение запросов, token bucket algorithm" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Bulkhead — изоляция ресурсов, почему важно не допускать исчерпания thread pool" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Retry patterns — экспоненциальная задержка, максимальное количество попыток, jitter" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "@EnableScheduling и cron expressions — синтаксис (6 полей), примеры" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Scheduling pool size — настройка количества потоков (spring.task.scheduling.pool.size)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Health checks и readiness probes — как circuit breaker влияет на health endpoint" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Graceful degradation — fallback стратегии" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "rest-api" : {
+    "subTopics" : {
+      "API Design" : {
+        "subItems" : {
+          "Resource modeling и domain-driven design" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Backward compatibility strategies" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Filtering, sorting, pagination" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Error response format (RFC 7807 Problem Details)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Nested resources и коллекции" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Rate limiting и throttling" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Batch operations" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "API gateway pattern" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Field selection и sparse fieldsets" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "GraphQL vs REST — когда что использовать" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "REST Fundamentals" : {
+        "subItems" : {
+          "HATEOAS — Hypermedia as the Engine of Application State" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "HTTP headers (Content-Type, Accept, Authorization, Cache-Control)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "API documentation best practices" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "HTTP methods: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "REST architectural constraints" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "HTTP status codes: 2xx, 3xx, 4xx, 5xx" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "OpenAPI / Swagger specification" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Resource naming conventions" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Idempotency и safety методов" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Versioning API (URI, header, media type)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "API Testing" : {
+        "subItems" : {
+          "API automation в CI/CD" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Integration testing с TestRestTemplate / WebTestClient" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Postman / Insomnia" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Performance testing (k6, JMeter)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Contract testing (Pact)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "security" : {
+    "subTopics" : {
+      "Auth & Crypto" : {
+        "subItems" : {
+          "JWT structure, signing, validation" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "OpenID Connect (OIDC)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "OAuth 2.0 flows (Authorization Code, Client Credentials, PKCE)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Certificate management (PKI, X.509)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Hashing algorithms (bcrypt, scrypt, Argon2)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Encryption (AES, RSA, TLS)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Key management и rotation" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Secure random number generation" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Application Security" : {
+        "subItems" : {
+          "CSRF (Cross-Site Request Forgery) — prevention" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Security headers (CSP, HSTS, X-Frame-Options)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Input validation и sanitization" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Secure file upload" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "SSRF (Server-Side Request Forgery)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "SQL Injection — prevention (prepared statements, ORM)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Path traversal" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "XSS (Cross-Site Scripting) — prevention" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "OWASP Top 10 (2023)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Security Best Practices" : {
+        "subItems" : {
+          "Security testing (SAST, DAST)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Audit logging" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Defense in depth" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Incident response planning" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Dependency vulnerability scanning" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Secrets management (Vault, AWS Secrets Manager)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Secure defaults" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Principle of least privilege" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "performance" : {
+    "subTopics" : {
+      "JVM Tuning" : {
+        "subItems" : {
+          "Flushing JIT (-XX:+PrintCompilation)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Memory profiling (JFR, Eclipse MAT)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Heap sizing (-Xms, -Xmx)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "JVM flags и их влияние" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "JIT compilation и C1/C2 compilers" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "CPU profiling (async-profiler, JFR)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "GC tuning (G1: -XX:MaxGCPauseMillis, ZGC)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Performance Testing" : {
+        "subItems" : {
+          "Load testing — как тестировать систему под нагрузкой, какие метрики измерять" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Load testing strategies — spike testing, stress testing, soak testing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Baseline, load, spike, soak, stress сценарии" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "JMeter — настройка тестов, анализ результатов" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Load testing metrics — RPS, latency (p95, p99), throughput, error rate, percentiles" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Caching strategies — L1 (JVM), L2 (distributed), Redis, когда что использовать" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Gatling — code-based performance тесты, визуализация" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Performance benchmarking — сравнение кэшированных vs не кэшированных запросов" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Application Performance" : {
+        "subItems" : {
+          "Caching strategies (L1, L2 cache, Redis)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Async processing и non-blocking I/O" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Database connection tuning" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Connection pooling tuning (HikariCP)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Lazy vs Eager loading" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Batch processing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Query optimization и indexing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Compression (GZIP, Brotli)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "CDN для статических ресурсов" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Scalability" : {
+        "subItems" : {
+          "Load balancing strategies" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Stateless services" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Auto-scaling в cloud" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Horizontal vs Vertical scaling" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Database scaling (read replicas, sharding)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Caching layers (CDN, Redis, application cache)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Capacity planning" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "core-java" : {
+    "subTopics" : {
+      "OOP & Design" : {
+        "subItems" : {
+          "Шаблоны проектирования: GoF 23 паттерна (Creational, Structural, Behavioral)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "DRY, KISS, YAGNI, DDD основы" : {
+            "practice" : false,
+            "theory" : false
+          },
+          " SOLID принципы (详细理解 каждого)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Composition over Inheritance" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Стратегия, Наблюдатель, Фабрика, Статический, Прокси, Декоратор, Адаптер" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "4 принципа ООП: инкапсуляция, абстракция, наследование, полиморфизм" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Полиморфизм: overloading, overriding, covariance/contravariance" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Collections & Generics" : {
+        "subItems" : {
+          "Map: HashMap, LinkedHashMap, TreeMap, WeakHashMap" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Generics: type parameters, wildcards (? extends, ? super)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Concurrent collections (см. выше)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "List: ArrayList, LinkedList, Vector" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Collections.sort vs Stream.sorted" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Type erasure и его последствия" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Iterator, ListIterator, Spliterator" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Immutable collections (List.of, Set.of, Map.of)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Set: HashSet, LinkedHashSet, TreeSet" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Queue: PriorityQueue, ArrayDeque, LinkedList" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Java 8+ Features" : {
+        "subItems" : {
+          "Parallel streams и их ограничения" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Sealed classes (Java 17)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Text blocks (Java 15+)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Method references" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Records (Java 14+)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Module System (Project Jigsaw)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Stream API: filter, map, reduce, collect, flatMap" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Pattern matching for switch (Java 17+)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Pattern matching for instanceof" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Pattern matching for switch expressions" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Lambda expressions" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Functional interfaces (Function, Predicate, Consumer, Supplier)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Optional — правильная работа с null" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Default и static методы в интерфейсах" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Virtual threads (Project Loom, Java 21+)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Memory & GC" : {
+        "subItems" : {
+          "Heap structure: Eden, Survivor, Old Gen, Metaspace" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "TLAB (Thread-Local Allocation Buffers)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Direct Memory (ByteBuffer.allocateDirect)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Memory leaks в Java — как обнаруживать и предотвращать" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "WeakReference, SoftReference, PhantomReference" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "GC algorithms: Serial, Parallel, CMS, G1, ZGC, Shenandoah" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Profiling tools: jmap, jstat, VisualVM, JProfiler" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Escape analysis и scalar substitution" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "GC logs и анализ" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "JVM Architecture" : {
+        "subItems" : {
+          "Atomic-классы (AtomicInteger, AtomicReference и др.)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "ConcurrentHashMap, CopyOnWriteArrayList" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "CompletableFuture — асинхронное программирование" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Happens-before правило" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Классы Thread и Runnable, создание потоков" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Deadlock, livelock, race condition, starvation" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Жизненный цикл потоков и состояния (Thread Life Cycle)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Классы и методы доступа (access modifiers)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "JVM, JRE, JDK — различия и архитектура" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "ExecutorService, ThreadPoolExecutor" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Fork/Join framework, RecursiveTask, RecursiveAction" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Стек, куча, метод area, native method stack, PC register" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "volatile, synchronized, Lock, ReentrantLock" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Java Memory Model (JMM)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "ThreadLocal — механизм и утечки памяти" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "DTO & Mapping" : {
+        "subItems" : {
+          "MapStruct — как работает, зачем нужен, настройка в pom.xml (processor artifact, version)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "BeanUtils vs MapStruct vs ручное маппирование — сравнение подходов" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "DTO pattern — зачем разделять DTO и Entity, проблемы прямого возврата Entity в API (безопасность, избыточные данные, coupling)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Record — immutable data carriers, auto-generated equals/hashCode/toString, когда использовать record vs class" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "docker-k8s" : {
+    "subTopics" : {
+      "Kubernetes Deep Dive" : {
+        "subItems" : {
+          "ConfigMap vs Secret — разница, когда что использовать" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "TLS/SSL — HTTPS, cert-manager" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Volume mounts from ConfigMap — монтирование как файлы" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Helm — package manager для Kubernetes" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "ConfigMap — конфигурация pods, updates" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "RBAC для secrets — ограничение доступа" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Ingress — маршрутизация, ingress controllers (NGINX, Traefik, ALB)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Host-based routing — маршрутизация по host" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "External Secrets Operator — внешние хранилища (Vault, AWS Secrets Manager)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Environment variables from ConfigMap — монтирование в pods" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Secret encryption at rest — шифрование в etcd" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Path-based routing — маршрутизация по path" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Service discovery — как поды находят друг друга" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Helm templates — Go templates, .Values" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Helm releases — установка, обновление, откат" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Helm repositories — публикация charts" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Deployment — rolling update strategy, rollback" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Horizontal Pod Autoscaler (HPA) — автоматическое масштабирование" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Service — ClusterIP, NodePort, LoadBalancer, Headless" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Secret — Opaque, TLS, Docker registry types" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "ReplicaSet — управление репликами" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Helm charts — структура chart, создание" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Cloud Platforms" : {
+        "subItems" : {
+          "Azure: AKS, Azure SQL, Blob Storage, Functions" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Managed services vs self-hosted" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "AWS: EC2, EKS, RDS, S3, Lambda, SQS, SNS, CloudWatch" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "GCP: GKE, Cloud SQL, Cloud Storage, Cloud Functions" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Cloud-native patterns" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Docker" : {
+        "subItems" : {
+          "Docker Compose для локальной разработки" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Docker security best practices (non-root user, read-only filesystem)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Networking в Docker" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Images: создание, оптимизация, сканирование безопасности" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Dockerfile best practices (multi-stage builds, layer caching)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Container registry (Docker Hub, GHCR, Nexus)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Volumes и bind mounts" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Kubernetes" : {
+        "subItems" : {
+          "Ingress controllers (NGINX, Traefik)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Pods, Deployments, Services, Ingress" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Operators" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Health checks: liveness, readiness, startup probes" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Persistent Volumes (PV) и Persistent Volume Claims (PVC)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Kubernetes networking (CNI, Network Policies)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "ConfigMaps и Secrets" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "StatefulSets для stateful приложений" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Service Mesh (Istio, Linkerd)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Horizontal Pod Autoscaler (HPA)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Namespaces и resource quotas" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Helm charts" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "observability" : {
+    "subTopics" : {
+      "Logging" : {
+        "subItems" : {
+          "Log levels и когда их использовать" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Structured logging (JSON format)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Correlation IDs для распределённых логов" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Log aggregation (ELK stack, Loki, Splunk)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Sensitive data masking в логах" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Log rotation и retention policies" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "SLF4J + Logback / Log4j2" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Distributed Tracing Deep Dive" : {
+        "subItems" : {
+          "Context propagation — передача trace ID между сервисами (HTTP headers: X-Trace-Id, X-B3-TraceId)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Jaeger/Zipkin — системы для визуализации tracing данных, trace graphs" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Log rotation и retention policies — настройка ротации, сколько хранить" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Distributed tracing — как отслеживать запросы через микросервисы, почему нужен trace ID" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "OpenTelemetry — vendor-neutral observability, instrumentation, exporters" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Span и Trace — базовые концепции (span = единица работы, trace = набор spans)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Structured logging (JSON format) — почему JSON лучше plain text для логов" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Metrics & Monitoring" : {
+        "subItems" : {
+          "Grafana — dashboards и визуализация" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "SLI, SLO, SLA" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "USE metrics (Utilization, Saturation, Errors)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Alerting (Alertmanager, PagerDuty)" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Micrometer — metrics abstraction" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Custom metrics и business metrics" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Prometheus — scraping и storage" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Red metrics (Rate, Errors, Duration)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Distributed Tracing" : {
+        "subItems" : {
+          "Trace, Span, SpanContext" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Zipkin, Jaeger, Tempo" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Correlation между logging и tracing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Sampling strategies" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "OpenTelemetry — vendor-neutral observability" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  },
+  "architecture" : {
+    "subTopics" : {
+      "Design Patterns" : {
+        "subItems" : {
+          "Structural: Adapter, Decorator, Proxy, Facade, Composite, Bridge" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Behavioral: Strategy, Observer, Command, Iterator, Template Method, State" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Creational: Singleton, Factory, Builder, Prototype, Abstract Factory" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Enterprise patterns: DAO, VO, DTO, BO" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Anti-patterns и как их избегать" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Concurrency patterns: Future, Thread Pool, Producer-Consumer" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "DDD" : {
+        "subItems" : {
+          "Invariants и domain rules" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Ubiquitous language" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Strategic design: bounded contexts, context mapping" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Repositories, factories, domain services" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Aggregates и aggregate roots" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Tactical design: entities, value objects, aggregates" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Domain events" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Architecture Styles" : {
+        "subItems" : {
+          "Clean Architecture / Onion Architecture" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Event-driven architecture" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Event Sourcing" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Serverless architecture" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Hexagonal / Ports & Adapters" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Layered architecture" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Event Storming" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "CQRS (Command Query Responsibility Segregation)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      },
+      "Advanced Patterns" : {
+        "subItems" : {
+          "CQRS (Command Query Responsibility Segregation) — зачем разделять чтение и запись, когда использовать" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Event Sourcing vs CRUD — разница подходов" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Event Sourcing — хранение состояния как последовательности событий" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Command pattern — реализация команд, валидация" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Event Store — как хранить события, почему immutable" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "State pattern (state machine) — реализация через enum с методами transitions(), валидация переходов" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Read vs Write model — разные схемы для чтения и записи, денормализация" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Event versioning — версионирование событий, backward compatibility" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Eventual consistency — что это, когда допустимо, когда нет" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Query handler — обработчики запросов, оптимизация чтения" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Event replay — восстановление состояния из событий" : {
+            "practice" : false,
+            "theory" : false
+          },
+          "Recurring payments — interval units (SECONDS, MINUTES, HOURS, DAYS, WEEKS, MONTHS, YEARS), frequency models (ONCE, DAILY, WEEKLY, MONTHLY, CUSTOM)" : {
+            "practice" : false,
+            "theory" : false
+          }
+        },
+        "checked" : false
+      }
+    },
+    "checked" : false
+  }
+}
