@@ -1,9 +1,44 @@
 # Спецификация REST API — Advanced Testing
 
-### Теория (roadmap)
+## Структура файлов проекта
 
-- [ ] Mutation testing (PIT) — как работает, зачем нужно, почему простое покрытие недостаточно
-- [ ] Property-based testing — что это такое, чем отличается от example-based testing
+```
+com.auto_payments
+├── test/
+│   ├── mutation/
+│   │   └── MutationTestSuite.java     — PIT test suite
+│   ├── property/
+│   │   ├── AutoPaymentPropertyTest.java — jqwik @Property
+│   │   └── Generators.java            — @Provide generators
+│   ├── chaos/
+│   │   ├── ChaosMonkeyConfig.java     — Chaos engineering
+│   │   └── FaultInjectionTest.java    — Fault injection
+│   ├── load/
+│   │   ├── LoadTestConfig.java        — JMeter/k6 setup
+│   │   └── LoadTestScenarios.java     — Baseline, Spike, Soak, Stress
+│   ├── benchmark/
+│   │   ├── AutoPaymentBenchmark.java  — JMH @Benchmark
+│   │   └── BenchmarkState.java        — @State
+│   └── util/
+│       ├── TestProfileManager.java    — @ActiveProfiles switching
+│       └── TestDataGenerator.java     — Property-based data
+├── model/
+│   ├── AutoPayment.java
+│   └── Operation.java
+├── repository/
+│   ├── AutoPaymentRepository.java
+│   └── OperationRepository.java
+├── service/
+│   ├── AutoPaymentService.java
+│   └── OperationService.java
+├── controller/
+│   ├── AutoPaymentController.java
+│   └── ChaosController.java           — /api/v1/chaos/*
+├── dto/
+│   ├── ChaosFaultRequest.java         — DTO fault injection
+│   └── LoadTestMetrics.java           — DTO метрик
+└── AutoPaymentsApplication.java
+```
 
 ## 1. Общие сведения
 

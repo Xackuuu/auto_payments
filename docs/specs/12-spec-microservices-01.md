@@ -1,9 +1,47 @@
 # Спецификация REST API — Microservices
 
-### Теория (roadmap)
+## Структура файлов проекта
 
-- [ ] API Gateway pattern — зачем нужен, какие проблемы решает
-- [ ] Service decomposition strategies (DDD, bounded contexts)
+```
+com.auto_payments
+├── gateway/
+│   ├── GatewayConfig.java             — RouterFunction, Route definitions
+│   ├── AuthFilter.java                — JWT validation filter
+│   ├── RequestRateLimiter.java        — Rate limiting filter
+│   └── CircuitBreakerFilter.java      — Circuit breaker filter
+├── discovery/
+│   └── ServiceRegistryConfig.java     — Eureka client
+├── tracing/
+│   ├── TraceContext.java              — Trace/Span IDs
+│   └── TracingConfig.java             — Micrometer + Zipkin
+├── auth/
+│   ├── ServiceAuthConfig.java         — mTLS/JWT service-to-service
+│   └── TokenGenerator.java            — JWT generation for services
+├── loadbalancer/
+│   └── LoadBalancerConfig.java        — Spring Cloud LoadBalancer
+├── rate/limiter/
+│   ├── RateLimiterConfig.java         — Token bucket algorithm
+│   └── KeyResolver.java               — IP/User/Route resolver
+├── error/
+│   ├── ErrorResponse.java             — RFC 7807 format
+│   └── ErrorCodes.java                — ErrorCode enum
+├── config/
+│   ├── CloudConfig.java               — Spring Cloud Config client
+│   └── FeignClientConfig.java         — Service-to-service calls
+├── model/
+│   ├── AutoPayment.java
+│   └── Operation.java
+├── repository/
+│   ├── AutoPaymentRepository.java
+│   └── OperationRepository.java
+├── service/
+│   ├── AutoPaymentService.java        — @FeignClient for other services
+│   └── ContextPropagationService.java — Trace context propagation
+├── controller/
+│   ├── AutoPaymentController.java
+│   └── HealthController.java          — /actuator/health
+└── AutoPaymentsApplication.java
+```
 
 ## 1. Общие сведения
 

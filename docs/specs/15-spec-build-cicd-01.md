@@ -1,9 +1,49 @@
 # Спецификация REST API — Build & CI/CD
 
-### Теория (roadmap)
+## Структура файлов проекта
 
-- [ ] Maven: lifecycle, plugins, multi-module projects, dependency management
-- [ ] GitHub Actions
+```
+auto_payments/
+├── pom.xml                              — Parent POM
+├── auto-payments-api/
+│   ├── pom.xml                          — API module
+│   └── src/main/java/com/auto_payments/
+│       ├── dto/                         — DTO классы
+│       ├── exception/                   — Исключения
+│       └── model/                       — Сущности
+├── auto-payments-service/
+│   ├── pom.xml                          — Service module
+│   └── src/main/java/com/auto_payments/
+│       ├── service/                     — Бизнес-логика
+│       ├── repository/                  — Репозитории
+│       └── aspect/                      — AOP
+├── auto-payments-web/
+│   ├── pom.xml                          — Web module
+│   └── src/main/java/com/auto_payments/
+│       ├── controller/                  — REST контроллеры
+│       ├── config/                      — Конфигурация
+│       └── filter/                      — Filters
+├── auto-payments-tests/
+│   ├── pom.xml                          — Test utilities
+│   └── src/test/java/                   — Тесты
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml                    — GitHub Actions workflow
+├── docker/
+│   ├── Dockerfile                       — Multi-stage build
+│   └── docker-compose.yml               — Local services
+├── k8s/
+│   ├── deployment.yaml                  — Kubernetes deployment
+│   ├── service.yaml                     — Kubernetes service
+│   └── hpa.yaml                         — Horizontal Pod Autoscaler
+├── scripts/
+│   ├── build.sh                         — Build script
+│   ├── deploy.sh                        — Deploy script
+│   └── rollback.sh                      — Rollback script
+└── docs/
+    ├── sonar-config.json                — SonarQube config
+    └── checkstyle-config.xml            — Checkstyle rules
+```
 
 ## 1. Общие сведения
 

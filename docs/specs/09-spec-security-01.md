@@ -1,5 +1,41 @@
 # Спецификация REST API — Security (Auth & Crypto)
 
+## Структура файлов проекта
+
+```
+com.auto_payments
+├── config/
+│   ├── SecurityConfig.java            — SecurityFilterChain, @EnableWebSecurity
+│   ├── JwtFilter.java                 — JWT authentication filter
+│   └── CorsConfig.java                — CORS configuration
+├── security/
+│   ├── JwtTokenProvider.java          — JWT generation/validation
+│   ├── PasswordEncoderConfig.java     — BCryptPasswordEncoder
+│   └── SecurityUtils.java             — Utility methods
+├── service/
+│   ├── AppUserDetailsService.java     — UserDetailsService
+│   └── AuthService.java               — Authentication service
+├── model/
+│   ├── AppUser.java                   — сущность пользователя
+│   ├── Role.java                      — enum ролей
+│   └── AutoPayment.java
+├── repository/
+│   ├── UserRepository.java            — JpaRepository<User>
+│   └── AutoPaymentRepository.java
+├── controller/
+│   ├── AuthController.java            — POST /api/v1/auth/*
+│   └── AutoPaymentController.java
+├── dto/
+│   ├── LoginRequest.java              — DTO входа
+│   ├── TokenResponse.java             — DTO ответа с JWT
+│   ├── RefreshTokenRequest.java       — DTO refresh token
+│   └── JwtClaims.java                 — JWT claims
+├── exception/
+│   ├── InvalidJwtException.java
+│   └── UnauthorizedException.java
+└── AutoPaymentsApplication.java
+```
+
 ## 1. Общие сведения
 
 ### Теория (roadmap)

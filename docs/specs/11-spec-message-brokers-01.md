@@ -1,9 +1,38 @@
 # Спецификация REST API — Message Brokers (RabbitMQ)
 
-### Теория (roadmap)
+## Структура файлов проекта
 
-- [ ] Pub/Sub vs Point-to-Point
-- [ ] Event-driven architecture
+```
+com.auto_payments
+├── config/
+│   ├── RabbitMQConfig.java            — Exchange, Queue, Binding beans
+│   └── RabbitMQConfirmConfig.java     — RabbitTemplate, confirm callbacks
+├── messaging/
+│   ├── AutoPaymentEvent.java          — Event DTO
+│   ├── AutoPaymentEventPublisher.java — Spring AMQP publisher
+│   ├── AutoPaymentEventListener.java  — @RabbitListener
+│   └── DeadLetterHandler.java         — Обработка DLQ
+├── outbox/
+│   ├── OutboxEvent.java               — @Entity outbox table
+│   ├── OutboxEventRepository.java     — JpaRepository
+│   └── OutboxPollingService.java      — Polling outbox → RabbitMQ
+├── model/
+│   ├── AutoPayment.java
+│   └── Operation.java
+├── repository/
+│   ├── AutoPaymentRepository.java
+│   └── OutboxEventRepository.java
+├── service/
+│   ├── AutoPaymentService.java        — Publish events
+│   └── PaymentExecutionService.java
+├── controller/
+│   ├── AutoPaymentController.java
+│   └── OutboxController.java          — /api/v1/outbox/*
+├── dto/
+│   ├── AutoPaymentEvent.java          — Event format
+│   └── OutboxEventDTO.java            — Outbox DTO
+└── AutoPaymentsApplication.java
+```
 
 ## 1. Общие сведения
 

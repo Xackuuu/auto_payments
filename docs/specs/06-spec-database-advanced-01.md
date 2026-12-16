@@ -1,5 +1,39 @@
 # Спецификация REST API — PostgreSQL Advanced + Database Patterns
 
+## Структура файлов проекта
+
+```
+com.auto_payments
+├── repository/
+│   ├── AutoPaymentRepository.java   — JpaRepository
+│   ├── AutoPaymentRepositoryCustom.java — Custom Repository
+│   └── AutoPaymentRepositoryImpl.java — Specification Pattern
+├── specification/
+│   ├── AutoPaymentSpecifications.java — Specification<AutoPayment>
+│   └── AutoPaymentFilter.java       — DTO фильтров
+├── entitygraph/
+│   └── EntityGraphConfig.java       — @EntityGraph конфигурация
+├── query/
+│   ├── NativeQueryProvider.java     — Native SQL запросы
+│   └── QueryOptimizer.java          — Оптимизация запросов
+├── cache/
+│   ├── CacheConfig.java             —二级 кэш Hibernate
+│   └── CacheRegions.java            — Области кэширования
+├── datasource/
+│   ├── DataSourceConfig.java        — Dual DataSource (read/write)
+│   └── DataSourceRouter.java        — Роутинг read/write
+├── model/
+│   ├── AutoPayment.java
+│   └── Operation.java
+├── service/
+│   ├── AutoPaymentService.java
+│   └── OperationService.java
+├── controller/
+│   ├── AutoPaymentController.java
+│   └── OperationController.java
+└── AutoPaymentsApplication.java
+```
+
 ## 1. Общие сведения
 
 ### Теория (roadmap)

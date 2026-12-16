@@ -1,9 +1,42 @@
 # Спецификация REST API — Advanced (Reactive + GraalVM)
 
-### Теория (roadmap)
+## Структура файлов проекта
 
-- [ ] Reactive Manifesto
-- [ ] Project Reactor (Mono, Flux)
+```
+com.auto_payments
+├── config/
+│   ├── WebFluxConfig.java               — RouterFunction, functional endpoints
+│   ├── ReactiveSecurityConfig.java      — Reactive SecurityFilterChain
+│   └── NativeImageConfig.java           — GraalVM reflection config
+├── reactive/
+│   ├── ReactiveHandler.java             — Functional handlers (Mono/Flux)
+│   ├── ReactiveService.java             — Reactive service layer
+│   └── BackpressureHandler.java         — onBackpressureBuffer/drop
+├── r2dbc/
+│   ├── ReactiveRepository.java          — ReactiveCrudRepository
+│   └── R2DBCConfig.java                 — R2DBC connection
+├── scheduler/
+│   ├── ReactiveScheduler.java           — @Scheduled with Mono/Flux
+│   └── TaskSchedulerConfig.java         — ThreadPoolTaskScheduler
+├── model/
+│   ├── AutoPayment.java
+│   └── Operation.java
+├── repository/
+│   ├── AutoPaymentReactiveRepository.java — ReactiveCrudRepository
+│   └── OperationReactiveRepository.java
+├── service/
+│   ├── AutoPaymentReactiveService.java  — Mono/Flux operations
+│   └── PaymentExecutor.java             — Async execution
+├── controller/
+│   └── ReactiveRouterConfig.java        — RouterFunction beans
+├── dto/
+│   ├── AutoPaymentCreateRequest.java
+│   └── AutoPaymentResponse.java
+├── graalvm/
+│   ├── reflect-config.json              — Reflection configuration
+│   └── resource-config.json             — Resource access
+└── AutoPaymentsApplication.java
+```
 
 ## 1. Общие сведения
 

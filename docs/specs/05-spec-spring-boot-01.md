@@ -1,5 +1,42 @@
 # Спецификация REST API — Spring Boot
 
+## Структура файлов проекта
+
+```
+com.auto_payments
+├── config/
+│   ├── AppProperties.java           — @ConfigurationProperties(prefix = "app")
+│   ├── CorsConfig.java              — CORS Configuration
+│   └── ActuatorConfig.java          — Custom health indicators
+├── health/
+│   └── AutoPaymentHealthIndicator.java — HealthIndicator
+├── model/
+│   ├── AutoPayment.java
+│   └── Operation.java
+├── repository/
+│   ├── AutoPaymentRepository.java
+│   └── OperationRepository.java
+├── service/
+│   ├── AutoPaymentService.java
+│   └── OperationService.java
+├── controller/
+│   ├── AutoPaymentController.java
+│   └── OperationController.java
+├── exception/
+│   ├── AutoPaymentExceptionHandler.java
+│   └── ErrorResponse.java
+├── dto/
+│   ├── AutoPaymentCreateRequest.java
+│   ├── AutoPaymentResponse.java
+│   └── ErrorResponse.java
+├── properties/
+│   ├── application.yml              — основные настройки
+│   ├── application-dev.yml          — dev профиль
+│   ├── application-test.yml         — test профиль
+│   └── application-prod.yml         — prod профиль
+└── AutoPaymentsApplication.java
+```
+
 ## 1. Общие сведения
 
 ### Теория (roadmap)

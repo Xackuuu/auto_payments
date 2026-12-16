@@ -1,5 +1,39 @@
 # Спецификация REST API — Scheduling & Resilience
 
+## Структура файлов проекта
+
+```
+com.auto_payments
+├── config/
+│   ├── SchedulingConfig.java          — @EnableScheduling, TaskScheduler
+│   └── ResilienceConfig.java          — Resilience4j beans
+├── scheduler/
+│   ├── AutoPaymentScheduler.java      — @Scheduled методы
+│   ├── CronProvider.java              — Dynamic Cron
+│   └── AutoPaymentCronProvider.java   — @Bean cron provider
+├── resilience/
+│   ├── CircuitBreakerConfig.java      — Circuit Breaker
+│   ├── RateLimiterConfig.java         — Rate Limiter
+│   ├── RetryConfig.java               — Retry patterns
+│   └── BulkheadConfig.java            — Bulkhead
+├── controller/
+│   ├── ResilienceController.java      — /api/v1/resilience/*
+│   └── AutoPaymentController.java
+├── service/
+│   ├── AutoPaymentService.java        — @CircuitBreaker, @Retry
+│   └── PaymentExecutor.java           — Executor
+├── model/
+│   ├── AutoPayment.java
+│   └── Operation.java
+├── repository/
+│   ├── AutoPaymentRepository.java
+│   └── OperationRepository.java
+├── dto/
+│   ├── CircuitBreakerStatus.java      — DTO статуса CB
+│   └── ResilienceMetrics.java         — DTO метрик
+└── AutoPaymentsApplication.java
+```
+
 ## 1. Общие сведения
 
 ### Теория (roadmap)
@@ -52,11 +86,11 @@ public class SchedulingConfig {
 
 | Period   | Cron expression              | Описание                                      |
 |----------|------------------------------|-----------------------------------------------|
-| `MINUTE` | `0 * * * * *`               | Каждую минуту в 0-ю секунду                   |
-| `HOUR`   | `0 0 * * * *`               | Каждый час в 0-ю минуту                        |
-| `WEEK`   | `0 10 ? * MON *`            | Понедельник в 10:00                            |
-| `MONTH`  | `0 10 15 * * *`             | 15-го числа в 10:00                            |
-| `YEAR`   | `0 10 15 1 * *`             | 15 января в 10:00                              |
+| `DAY`    | `0 0 0 * * *`               | Каждый день в 00:00                           |
+| `WEEK`   | `0 0 0 * * 2`               | Понедельник в 00:00                           |
+| `MONTH`  | `0 0 0 1 * *`               | 1-го числа в 00:00                            |
+| `YEAR`   | `0 0 0 1 1 *`               | 1 января в 00:00                              |
+| `CUSTOM` | Динамический                 | На основе `customIntervalSeconds`              |
 
 ### 2.4. Dynamic Cron
 
@@ -354,7 +388,7 @@ POST /api/v1/resilience/circuit-breakers/{name}/reset
 
 ### Period
 
-`MINUTE`, `HOUR`, `WEEK`, `MONTH`, `YEAR`
+`DAY`, `WEEK`, `MONTH`, `YEAR`, `CUSTOM`
 
 ### AutoPaymentStatus
 

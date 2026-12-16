@@ -1377,40 +1377,40 @@
       "API Design" : {
         "subItems" : {
           "Resource modeling и domain-driven design" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Backward compatibility strategies" : {
             "practice" : false,
             "theory" : false
           },
           "Filtering, sorting, pagination" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Error response format (RFC 7807 Problem Details)" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Nested resources и коллекции" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Rate limiting и throttling" : {
             "practice" : false,
             "theory" : false
           },
           "Batch operations" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "API gateway pattern" : {
             "practice" : false,
             "theory" : false
           },
           "Field selection и sparse fieldsets" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "GraphQL vs REST — когда что использовать" : {
             "practice" : false,
@@ -1434,24 +1434,24 @@
             "theory" : false
           },
           "HTTP methods: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "REST architectural constraints" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "HTTP status codes: 2xx, 3xx, 4xx, 5xx" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "OpenAPI / Swagger specification" : {
             "practice" : false,
             "theory" : false
           },
           "Resource naming conventions" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Idempotency и safety методов" : {
             "practice" : false,

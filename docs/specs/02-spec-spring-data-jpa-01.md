@@ -1,5 +1,43 @@
 # Спецификация REST API — Spring Data JPA / Hibernate
 
+## Структура файлов проекта
+
+```
+com.auto_payments
+├── model/
+│   ├── AutoPayment.java             — @Entity, @Table, @Id, @GeneratedValue
+│   ├── Operation.java               — @Entity, @ManyToOne, @OneToMany
+│   ├── Period.java                  — Enum
+│   ├── AutoPaymentStatus.java       — Enum
+│   └── OperationStatus.java         — Enum
+├── repository/
+│   ├── AutoPaymentRepository.java   — JpaRepository, JpaSpecificationExecutor
+│   ├── OperationRepository.java     — JpaRepository
+│   └── AutoPaymentRepositoryCustom.java — Custom Repository interface
+├── repository/
+│   └── AutoPaymentRepositoryImpl.java — Specification Pattern
+├── specification/
+│   ├── AutoPaymentSpecifications.java — Specification<AutoPayment>
+│   └── AutoPaymentFilter.java       — DTO фильтров
+├── service/
+│   ├── AutoPaymentService.java      — @Service, @Transactional
+│   └── OperationService.java        — @Service
+├── controller/
+│   ├── AutoPaymentController.java   — @RestController
+│   └── OperationController.java     — @RestController
+├── exception/
+│   ├── AutoPaymentExceptionHandler.java — @ControllerAdvice
+│   ├── ResourceNotFoundException.java
+│   ├── ConflictException.java
+│   └── OptimisticLockException
+├── dto/
+│   ├── AutoPaymentCreateRequest.java
+│   ├── AutoPaymentUpdateRequest.java
+│   ├── AutoPaymentResponse.java
+│   └── ErrorResponse.java
+└── AutoPaymentsApplication.java
+```
+
 ## 1. Общие сведения
 
 ### Теория (roadmap)
@@ -35,13 +73,8 @@
 | `description`      | `@Column(length = 1000)`        | `String`         | @Size(max = 1000)                                 | Да       |
 | `amount`           | `@Column(precision = 12, scale = 2)` | `BigDecimal` | @NotNull, @DecimalMin("0.01")                     | Нет      |
 | `currency`         | `@Column(length = 3)`           | `String`         | @NotBlank, @Pattern("^[A-Z]{3}$")                 | Нет      |
-| `period`           | `@Enumerated(EnumType.STRING)`  | `Period`         | MINUTE/HOUR/WEEK/MONTH/YEAR                       | Нет      |
-| `secondOfMinute`   | `@Column`                       | `Integer`        | @Min(0), @Max(59)                                 | Да       |
-| `minuteOfHour`     | `@Column`                       | `Integer`        | @Min(0), @Max(59)                                 | Да       |
-| `dayOfWeek`        | `@Enumerated(EnumType.STRING)`  | `DayOfWeek`      | MONDAY–SUNDAY                                     | Да       |
-| `hourOfDay`        | `@Column`                       | `Integer`        | @Min(0), @Max(23)                                 | Да       |
-| `dayOfMonth`       | `@Column`                       | `Integer`        | @Min(1), @Max(31)                                 | Да       |
-| `month`            | `@Enumerated(EnumType.STRING)`  | `Month`          | JANUARY–DECEMBER                                  | Да       |
+| `period`                     | `@Enumerated(EnumType.STRING)`  | `Period`         | `DAY`, `WEEK`, `MONTH`, `YEAR`, `CUSTOM`          | Нет      |
+| `customIntervalSeconds`      | `@Column`                       | `Long`           | Для `CUSTOM` > 0                                  | Да       |
 | `status`           | `@Enumerated(EnumType.STRING)`  | `AutoPaymentStatus` | ACTIVE/PAUSED/COMPLETED/FAILED                  | Нет      |
 | `lastExecutedAt`   | `@Column`                       | `LocalDateTime`  | —                                                 | Да       |
 | `nextExecutionAt`  | `@Column`                       | `LocalDateTime`  | —                                                 | Да       |
@@ -466,7 +499,7 @@ Page<AutoPayment> result = repository.findAll(spec, pageable);
 
 ### Period
 
-`MINUTE`, `HOUR`, `WEEK`, `MONTH`, `YEAR`
+`DAY`, `WEEK`, `MONTH`, `YEAR`, `CUSTOM`
 
 ### AutoPaymentStatus
 

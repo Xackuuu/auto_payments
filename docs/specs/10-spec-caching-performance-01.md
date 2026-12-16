@@ -1,9 +1,39 @@
 # Спецификация REST API — Caching & Performance
 
-### Теория (roadmap)
+## Структура файлов проекта
 
-- [ ] Caching strategies (L1, L2 cache, Redis)
-- [ ] Load testing — как тестировать систему под нагрузкой, какие метрики измерять
+```
+com.auto_payments
+├── config/
+│   ├── CachingConfig.java             — @EnableCaching, Caffeine, Redis
+│   ├── RedisConfig.java               — Lettuce, CacheManager
+│   └── AsyncConfig.java               — @EnableAsync, ThreadPoolTaskExecutor
+├── cache/
+│   ├── CacheNames.java                — Константы имен кэшей
+│   └── CacheEvictService.java         — Сервис очистки кэша
+├── async/
+│   ├── PaymentExecutionAsyncService.java — @Async execution
+│   └── BatchExecutionService.java     — Batch processing
+├── redis/
+│   ├── RedisEventPublisher.java       — Pub/Sub publisher
+│   └── RedisEventListener.java        — Pub/Sub listener (MessageListener)
+├── model/
+│   ├── AutoPayment.java
+│   └── Operation.java
+├── repository/
+│   ├── AutoPaymentRepository.java
+│   └── OperationRepository.java
+├── service/
+│   ├── AutoPaymentService.java        — @Cacheable, @CacheEvict
+│   └── OperationService.java
+├── controller/
+│   ├── AutoPaymentController.java
+│   └── BatchController.java           — /api/v1/auto-payments/batch/*
+├── dto/
+│   ├── BatchExecutionRequest.java     — DTO batch
+│   └── BatchExecutionResponse.java    — DTO ответа
+└── AutoPaymentsApplication.java
+```
 
 ## 1. Общие сведения
 

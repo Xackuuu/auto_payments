@@ -1,9 +1,42 @@
 # Спецификация REST API — System Design & Communication
 
-### Теория (roadmap)
+## Структура файлов проекта
 
-- [ ] Requirements gathering (functional и non-functional)
-- [ ] Building scalable systems from scratch
+```
+com.auto_payments
+├── design/
+│   ├── RequirementsCollector.java       — Requirements gathering
+│   ├── TradeOffAnalyzer.java           — Trade-off analysis
+│   └── CapacityEstimator.java          — Capacity estimation
+├── architecture/
+│   ├── ArchitectureEvolution.java       — Stage 1 → Stage 6
+│   ├── ScalabilityStrategy.java        — Vertical/Horizontal scaling
+│   └── DataModelingStrategy.java       — ERD, Index strategy
+├── documentation/
+│   ├── RFC.java                        — RFC template
+│   ├── ADR.java                        — ADR template
+│   └── ADRCatalog.java                 — ADR catalog
+├── partitioning/
+│   ├── TablePartitioner.java           — Table partitioning
+│   └── MaterializedViewManager.java    — Materialized views
+├── model/
+│   ├── AutoPayment.java
+│   └── Operation.java
+├── repository/
+│   ├── AutoPaymentRepository.java
+│   └── OperationRepository.java
+├── service/
+│   ├── AutoPaymentService.java
+│   └── OperationService.java
+├── controller/
+│   ├── AutoPaymentController.java
+│   └── DesignController.java           — /api/v1/design/*
+├── dto/
+│   ├── RequirementsDTO.java            — DTO requirements
+│   ├── TradeOffAnalysis.java           — DTO trade-offs
+│   └── CapacityEstimation.java         — DTO capacity
+└── AutoPaymentsApplication.java
+```
 
 ## 1. Общие сведения
 

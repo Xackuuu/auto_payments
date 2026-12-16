@@ -1,11 +1,49 @@
 # Спецификация REST API — Spring MVC
 
+## Структура файлов проекта
+
+```
+com.auto_payments
+├── controller/
+│   ├── AutoPaymentController.java    — @RestController, @RequestMapping
+│   └── OperationController.java      — @RestController
+├── service/
+│   ├── AutoPaymentService.java       — @Service (из Stage 3)
+│   └── OperationService.java         — @Service (из Stage 3)
+├── validation/
+│   └── AutoPaymentPeriodValidator.java — @Validator, проверка периодов
+├── config/
+│   ├── CorsConfig.java              — CORS конфигурация
+│   ├── RequestIdFilter.java         — Filter, X-Request-Id
+│   └── LoggingInterceptor.java      — HandlerInterceptor
+├── exception/
+│   ├── AutoPaymentExceptionHandler.java — @ControllerAdvice
+│   ├── ResourceNotFoundException.java — 404
+│   ├── ConflictException.java         — 409
+│   └── InvalidStatusTransitionException — 422
+├── model/
+│   ├── AutoPayment.java              — @Entity (из Stage 2)
+│   ├── Operation.java                — @Entity (из Stage 2)
+│   ├── Period.java                   — Enum (из Stage 2)
+│   └── AutoPaymentStatus.java        — Enum (из Stage 2)
+├── repository/
+│   ├── AutoPaymentRepository.java    — JpaRepository (из Stage 2)
+│   └── OperationRepository.java      — JpaRepository (из Stage 2)
+├── dto/
+│   ├── AutoPaymentCreateRequest.java
+│   ├── AutoPaymentUpdateRequest.java
+│   ├── AutoPaymentResponse.java
+│   ├── StatusUpdateRequest.java
+│   └── ErrorResponse.java
+└── AutoPaymentsApplication.java
+```
+
 ## 1. Общие сведения
 
 ### Теория (roadmap)
 
-- [ ] DispatcherServlet — центральный сервлет
-- [ ] REST API best practices (status codes, HATEOAS)
+- [X] DispatcherServlet — центральный сервлет
+- [X] REST API best practices (status codes, HATEOAS)
 
 | Параметр         | Значение                                                        |
 |------------------|-----------------------------------------------------------------|
@@ -30,7 +68,9 @@ HandlerAdapter → @RestController method
     ↓
 HttpMessageConverter (Jackson) → deserialization JSON → DTO
     ↓
-Service layer (DI)
+Service layer (DI, из Stage 3)
+    ↓
+Repository layer (JPA, из Stage 2)
     ↓
 HttpMessageConverter (Jackson) → serialization DTO → JSON
     ↓
@@ -53,8 +93,8 @@ HTTP Response
 
 ### Теория (roadmap)
 
-- [ ] DispatcherServlet — центральный сервлет (глубоко)
-- [ ] Filter, Interceptor, HandlerMapping
+- [X] DispatcherServlet — центральный сервлет (глубоко)
+- [X] Filter, Interceptor, HandlerMapping
 
 ## 3. Контроллеры
 
@@ -66,15 +106,25 @@ HTTP Response
 
 | Зависимость            | Тип                        | Описание                                      |
 |------------------------|----------------------------|-----------------------------------------------|
-| `autoPaymentService`   | `AutoPaymentService`       | Сервис автоплатежей                           |
-| `exceptionHandler`     | `AutoPaymentExceptionHandler` | Обработчик ошибок (для тестирования)     |
+| `autoPaymentService`   | `AutoPaymentService`       | Сервис автоплатежей (из Stage 3)              |
+| `operationService`     | `OperationService`         | Сервис операций (из Stage 3)                  |
+
+### 3.2. OperationController
+
+**Аннотация:** `@RestController` + `@RequestMapping("/api/v1/operations")`
+
+**Зависимости (Constructor DI):**
+
+| Зависимость            | Тип                        | Описание                                      |
+|------------------------|----------------------------|-----------------------------------------------|
+| `operationService`     | `OperationService`         | Сервис операций (из Stage 3)                  |
 
 ---
 
 ### Теория (roadmap)
 
-- [ ] Controller methods: @GetMapping, @PostMapping, etc.
-- [ ] @RequestBody, @ResponseBody, @PathVariable, @RequestParam
+- [X] Controller methods: @GetMapping, @PostMapping, etc.
+- [X] @RequestBody, @ResponseBody, @PathVariable, @RequestParam
 
 ## 4. Эндпоинты
 
@@ -99,23 +149,18 @@ POST /api/v1/auto-payments
 | `description`      | `String`         | Нет         | @Size(max = 1000)                             |
 | `amount`           | `BigDecimal`     | Да          | @NotNull, @DecimalMin("0.01")                 |
 | `currency`         | `String`         | Да          | @NotBlank, @Pattern("^[A-Z]{3}$")             |
-| `period`           | `String`         | Да          | @Enumerated (MINUTE/HOUR/WEEK/MONTH/YEAR)     |
-| `secondOfMinute`   | `Integer`        | Зависит     | @Min(0), @Max(59)                             |
-| `minuteOfHour`     | `Integer`        | Зависит     | @Min(0), @Max(59)                             |
-| `dayOfWeek`        | `String`         | Зависит     | @Enumerated (MONDAY–SUNDAY)                   |
-| `hourOfDay`        | `Integer`        | Зависит     | @Min(0), @Max(23)                             |
-| `dayOfMonth`       | `Integer`        | Зависит     | @Min(1), @Max(31)                             |
-| `month`            | `String`         | Зависит     | @Enumerated (JANUARY–DECEMBER)                |
+| `period`           | `Enum`           | Да          | DAY/WEEK/MONTH/YEAR/CUSTOM                    |
+| `customIntervalSeconds` | `Long`       | Зависит     | @Min(1) для `CUSTOM`                          |
 
 **Условия обязательности полей:**
 
 | `period`  | Обязательные поля                                      |
 |-----------|--------------------------------------------------------|
-| `MINUTE`  | `secondOfMinute`                                       |
-| `HOUR`    | `minuteOfHour`                                         |
-| `WEEK`    | `dayOfWeek`, `hourOfDay`                               |
-| `MONTH`   | `dayOfMonth`, `hourOfDay`                              |
-| `YEAR`    | `dayOfMonth`, `month`, `hourOfDay`                     |
+| `DAY`     | —                                                      |
+| `WEEK`    | —                                                      |
+| `MONTH`   | —                                                      |
+| `YEAR`    | —                                                      |
+| `CUSTOM`  | `customIntervalSeconds` (> 0)                          |
 
 **Ответ — `201 Created`:**
 
@@ -126,9 +171,8 @@ POST /api/v1/auto-payments
   "description": "Ежемесячная оплата облачного хранилища",
   "amount": 299.99,
   "currency": "RUB",
-  "period": "MONTH",
-  "dayOfMonth": 15,
-  "hourOfDay": 10,
+  "period": "CUSTOM",
+  "customIntervalSeconds": 86400,
   "status": "ACTIVE",
   "lastExecutedAt": null,
   "nextExecutionAt": "2026-01-15T10:00:00",
@@ -178,12 +222,16 @@ GET /api/v1/auto-payments/{id}
 {
   "id": "550e8400-e29b-41d4-a716-446655440000",
   "name": "Оплата подписки",
+  "description": "Ежемесячная оплата облачного хранилища",
   "amount": 299.99,
   "currency": "RUB",
-  "period": "MONTH",
+  "period": "CUSTOM",
+  "customIntervalSeconds": 86400,
   "status": "ACTIVE",
+  "lastExecutedAt": null,
   "nextExecutionAt": "2026-01-15T10:00:00",
-  "createdAt": "2026-12-14T12:00:00"
+  "createdAt": "2026-12-14T12:00:00",
+  "updatedAt": "2026-12-14T12:00:00"
 }
 ```
 
@@ -214,8 +262,8 @@ GET /api/v1/auto-payments
 
 | Параметр    | Тип       | Обязательно | Описание                                       |
 |-------------|-----------|-------------|------------------------------------------------|
-| `status`    | `String`  | Нет         | Фильтр по статусу                              |
-| `period`    | `String`  | Нет         | Фильтр по периодичности                        |
+| `status`    | `String`  | Нет         | Фильтр по статусу (`ACTIVE`, `PAUSED`, `COMPLETED`, `FAILED`) |
+| `period`    | `String`  | Нет         | Фильтр по периодичности (`DAY`, `WEEK`, `MONTH`, `YEAR`, `CUSTOM`) |
 | `page`      | `Integer` | Нет         | Номер страницы (по умолчанию: 0)               |
 | `size`      | `Integer` | Нет         | Размер страницы (по умолчанию: 20, макс.: 100) |
 | `sort`      | `String`  | Нет         | Сортировка: `field:ASC` или `field:DESC`       |
@@ -236,7 +284,8 @@ GET /api/v1/auto-payments
       "name": "Оплата подписки",
       "amount": 299.99,
       "currency": "RUB",
-      "period": "MONTH",
+      "period": "CUSTOM",
+      "customIntervalSeconds": 86400,
       "status": "ACTIVE",
       "nextExecutionAt": "2026-01-15T10:00:00",
       "createdAt": "2026-12-14T12:00:00"
@@ -283,13 +332,8 @@ PUT /api/v1/auto-payments/{id}
 | `description`      | `String`         | Нет         | @Size(max = 1000)                             |
 | `amount`           | `BigDecimal`     | Нет         | @DecimalMin("0.01")                           |
 | `currency`         | `String`         | Нет         | @Pattern("^[A-Z]{3}$")                        |
-| `period`           | `Enum`           | Нет         | MINUTE/HOUR/WEEK/MONTH/YEAR                   |
-| `secondOfMinute`   | `Integer`        | Зависит     | @Min(0), @Max(59)                             |
-| `minuteOfHour`     | `Integer`        | Зависит     | @Min(0), @Max(59)                             |
-| `dayOfWeek`        | `Enum`           | Зависит     | MONDAY–SUNDAY                                 |
-| `hourOfDay`        | `Integer`        | Зависит     | @Min(0), @Max(23)                             |
-| `dayOfMonth`       | `Integer`        | Зависит     | @Min(1), @Max(31)                             |
-| `month`            | `Enum`           | Зависит     | JANUARY–DECEMBER                              |
+| `period`           | `Enum`           | Нет         | DAY/WEEK/MONTH/YEAR/CUSTOM                    |
+| `customIntervalSeconds` | `Long`       | Зависит     | @Min(1) для `CUSTOM`                          |
 
 > Поля обновляются только если переданы (`null` = не обновлять).
 
@@ -299,10 +343,15 @@ PUT /api/v1/auto-payments/{id}
 {
   "id": "550e8400-e29b-41d4-a716-446655440000",
   "name": "Обновлённая подписка",
+  "description": "Ежемесячная оплата облачного хранилища",
   "amount": 499.99,
   "currency": "RUB",
-  "period": "MONTH",
+  "period": "CUSTOM",
+  "customIntervalSeconds": 120,
   "status": "ACTIVE",
+  "lastExecutedAt": null,
+  "nextExecutionAt": "2026-01-15T10:00:00",
+  "createdAt": "2026-12-14T12:00:00",
   "updatedAt": "2026-12-14T12:30:00"
 }
 ```
@@ -369,9 +418,99 @@ PATCH /api/v1/auto-payments/{id}/status
 
 ---
 
+### 4.7. Получение операций автоплатежа
+
+```
+GET /api/v1/auto-payments/{id}/operations
+```
+
+**Параметры пути:**
+
+| Параметр | Тип  | Описание              |
+|----------|------|-----------------------|
+| `id`     | UUID | Идентификатор автоплатежа |
+
+**Query-параметры:**
+
+| Параметр  | Тип       | Обязательно | Описание                                       |
+|-----------|-----------|-------------|------------------------------------------------|
+| `status`  | `String`  | Нет         | Фильтр по статусу (`PENDING`, `SUCCESS`, `FAILED`) |
+| `page`    | `Integer` | Нет         | Номер страницы (по умолчанию: 0)               |
+| `size`    | `Integer` | Нет         | Размер страницы (по умолчанию: 20, макс.: 100) |
+
+**Ответ — `200 OK`:**
+
+```json
+{
+  "content": [
+    {
+      "id": "660e8400-e29b-41d4-a716-446655440001",
+      "autoPaymentId": "550e8400-e29b-41d4-a716-446655440000",
+      "amount": 299.99,
+      "currency": "RUB",
+      "status": "SUCCESS",
+      "executedAt": "2026-12-14T10:00:00",
+      "errorMessage": null,
+      "createdAt": "2026-12-14T10:00:00"
+    }
+  ],
+  "page": {
+    "number": 0,
+    "size": 20,
+    "totalElements": 1,
+    "totalPages": 1
+  }
+}
+```
+
+**Ошибки:**
+
+| Код | Условие                  |
+|-----|--------------------------|
+| 404 | Автоплатёж не найден     |
+| 400 | Неверные параметры пагинации |
+
+---
+
+### 4.8. Получение операции по ID
+
+```
+GET /api/v1/operations/{id}
+```
+
+**Параметры пути:**
+
+| Параметр | Тип  | Описание           |
+|----------|------|--------------------|
+| `id`     | UUID | Идентификатор операции |
+
+**Ответ — `200 OK`:**
+
+```json
+{
+  "id": "660e8400-e29b-41d4-a716-446655440001",
+  "autoPaymentId": "550e8400-e29b-41d4-a716-446655440000",
+  "amount": 299.99,
+  "currency": "RUB",
+  "status": "SUCCESS",
+  "executedAt": "2026-12-14T10:00:00",
+  "errorMessage": null,
+  "createdAt": "2026-12-14T10:00:00"
+}
+```
+
+**Ошибки:**
+
+| Код | Условие                |
+|-----|------------------------|
+| 404 | Операция не найдена    |
+| 400 | Неверный формат `id`   |
+
+---
+
 ### Теория (roadmap)
 
-- [ ] Validation: @Valid, Bean Validation (Hibernate Validator)
+- [X] Validation: @Valid, Bean Validation (Hibernate Validator)
 
 ## 5. Валидация (Bean Validation / Hibernate Validator)
 
@@ -384,7 +523,7 @@ PATCH /api/v1/auto-payments/{id}/status
 | `@Size(min=1, max=255)` | `name`                           | Длина строки                          |
 | `@DecimalMin("0.01")`| `amount`                              | Минимальное значение                  |
 | `@Pattern("^[A-Z]{3}$")` | `currency`                        | ISO 4217 формат                       |
-| `@Min(0)`, `@Max(59)`| `secondOfMinute`, `minuteOfHour`      | Диапазон значений                     |
+| `@Min(1)`            | `customIntervalSeconds` для `CUSTOM`  | Минимум 1 секунда                     |
 | `@Valid`             | В теле запроса                        | Рекурсивная валидация вложенных объектов |
 
 ### 5.2. Custom Validator
@@ -392,19 +531,15 @@ PATCH /api/v1/auto-payments/{id}/status
 **AutoPaymentPeriodValidator** — проверка обязательности полей в зависимости от `period`:
 
 ```
-IF period == MINUTE THEN secondOfMinute MUST NOT BE NULL
-IF period == HOUR THEN minuteOfHour MUST NOT BE NULL
-IF period == WEEK THEN dayOfWeek AND hourOfDay MUST NOT BE NULL
-IF period == MONTH THEN dayOfMonth AND hourOfDay MUST NOT BE NULL
-IF period == YEAR THEN dayOfMonth AND month AND hourOfDay MUST NOT BE NULL
+IF period == CUSTOM THEN customIntervalSeconds MUST NOT BE NULL AND > 0
 ```
 
 ---
 
 ### Теория (roadmap)
 
-- [ ] Global exception handling patterns
-- [ ] Exception handling: @ControllerAdvice, @ExceptionHandler
+- [X] Global exception handling patterns
+- [X] Exception handling: @ControllerAdvice, @ExceptionHandler
 
 ## 6. Global Exception Handling
 
@@ -444,7 +579,7 @@ IF period == YEAR THEN dayOfMonth AND month AND hourOfDay MUST NOT BE NULL
 
 ### Теория (roadmap)
 
-- [ ] CORS configuration
+- [X] CORS configuration
 
 ## 7. CORS Configuration
 
@@ -475,8 +610,8 @@ Access-Control-Max-Age: 3600
 
 ### Теория (roadmap)
 
-- [ ] Content negotiation
-- [ ] HTTP message converters (Jackson, etc.)
+- [X] Content negotiation
+- [X] HTTP message converters (Jackson, etc.)
 
 ## 8. Content Negotiation
 
@@ -498,7 +633,7 @@ Access-Control-Max-Age: 3600
 
 ### Теория (roadmap)
 
-- [ ] Filter, Interceptor, HandlerMapping
+- [X] Filter, Interceptor, HandlerMapping
 
 ## 9. Filter и Interceptor
 
@@ -523,7 +658,7 @@ Access-Control-Max-Age: 3600
 
 ### Теория (roadmap)
 
-- [ ] HTTP methods: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS
+- [X] HTTP methods: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS
 
 ## 10. HTTP Methods — сводка
 
@@ -545,12 +680,13 @@ Access-Control-Max-Age: 3600
 | Максимальный размер страницы | 100 записей                              |
 | Минимальная сумма      | 0.01                                        |
 | Кодировка JSON         | UTF-8                                       |
+| Хранилище              | PostgreSQL (JPA repositories)               |
 
 ---
 
 ### Теория (roadmap)
 
-- [ ] HTTP status codes: 2xx, 3xx, 4xx, 5xx
+- [X] HTTP status codes: 2xx, 3xx, 4xx, 5xx
 
 ## 12. HTTP-статусы (сводка)
 

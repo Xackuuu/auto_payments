@@ -1,9 +1,46 @@
 # Спецификация REST API — NoSQL & Redis
 
-### Теория (roadmap)
+## Структура файлов проекта
 
-- [ ] Redis: data types, persistence (RDB, AOF), pub/sub, clustering
-- [ ] CAP theorem и BASE model
+```
+com.auto_payments
+├── config/
+│   ├── RedisConfig.java               — Lettuce, RedisConnectionFactory
+│   ├── RedisCacheConfig.java          — CacheManager with TTL
+│   └── RedisClusterConfig.java        — Redis Cluster configuration
+├── redis/
+│   ├── RedisTemplateConfig.java       — Custom serializers
+│   ├── RedisTTLManager.java           — Управление TTL ключей
+│   └── RedisKeyBuilder.java           — Генерация key patterns
+├── cache/
+│   ├── CacheService.java              — Abstraction over Redis/Caffeine
+│   └── CacheKeys.java                 — Константы ключей
+├── pubsub/
+│   ├── RedisMessagePublisher.java     — PUBLISH messages
+│   └── RedisMessageListener.java      — SUBSCRIBE channels
+├── streams/
+│   ├── RedisStreamService.java        — XADD, XREADGROUP
+│   └── ConsumerGroupManager.java      — Consumer groups
+├── nosql/
+│   ├── MongoDBConfig.java             — MongoDB connection
+│   └── MongoDBRepository.java         — MongoDB operations
+├── model/
+│   ├── AutoPayment.java
+│   └── Operation.java
+├── repository/
+│   ├── AutoPaymentRepository.java
+│   └── AutoPaymentMongoRepository.java — MongoDB
+├── service/
+│   ├── AutoPaymentService.java        — Redis caching
+│   └── RedisEventService.java         — Pub/Sub events
+├── controller/
+│   ├── AutoPaymentController.java
+│   └── RedisAdminController.java      — /api/v1/redis/*
+├── dto/
+│   ├── RedisKeyStats.java             — DTO статистики Redis
+│   └── PubSubEvent.java               — DTO событий
+└── AutoPaymentsApplication.java
+```
 
 ## 1. Общие сведения
 

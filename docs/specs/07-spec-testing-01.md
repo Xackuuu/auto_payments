@@ -1,5 +1,40 @@
 # Спецификация REST API — Testing (Unit + Integration)
 
+## Структура файлов проекта
+
+```
+com.auto_payments
+├── test/
+│   ├── unit/
+│   │   ├── AutoPaymentServiceTest.java    — @Mock, @InjectMocks
+│   │   ├── AutoPaymentControllerTest.java — MockMvc
+│   │   └── AutoPaymentRepositoryTest.java — @DataJpaTest
+│   ├── integration/
+│   │   ├── AutoPaymentIntegrationTest.java — @SpringBootTest
+│   │   └── TestcontainersConfig.java       — PostgreSQL TestContainer
+│   ├── wiremock/
+│   │   └── WireMockConfig.java             — WireMock для внешних API
+│   └── util/
+│       ├── TestDataFactory.java            — Генерация тестовых данных
+│       └── AssertionHelper.java            — Вспомогательные ассерты
+├── model/
+│   ├── AutoPayment.java
+│   └── Operation.java
+├── repository/
+│   ├── AutoPaymentRepository.java
+│   └── OperationRepository.java
+├── service/
+│   ├── AutoPaymentService.java
+│   └── OperationService.java
+├── controller/
+│   ├── AutoPaymentController.java
+│   └── OperationController.java
+├── dto/
+│   ├── AutoPaymentCreateRequest.java
+│   └── AutoPaymentResponse.java
+└── AutoPaymentsApplication.java
+```
+
 ## 1. Общие сведения
 
 ### Теория (roadmap)
