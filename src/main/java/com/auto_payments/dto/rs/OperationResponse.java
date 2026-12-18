@@ -1,4 +1,4 @@
-package com.auto_payments.dto;
+package com.auto_payments.dto.rs;
 
 import com.auto_payments.model.OperationStatus;
 

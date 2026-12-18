@@ -1,7 +1,7 @@
 package com.auto_payments.model.mapper;
 
-import com.auto_payments.dto.AutoPaymentResponse;
-import com.auto_payments.dto.StatusUpdateRequest;
+import com.auto_payments.dto.rq.AutoPaymentStatusUpdateRequest;
+import com.auto_payments.dto.rs.AutoPaymentUpdateStatusResponse;
 import com.auto_payments.model.AutoPayment;
 import org.mapstruct.Mapper;
 import org.springframework.data.domain.Page;
@@ -9,11 +9,13 @@ import org.springframework.data.domain.Page;
 @Mapper(componentModel = "spring")
 public interface AutoPaymentUpdateStatusMapper {
 
-    AutoPaymentResponse toDto(AutoPayment autoPayment);
+    AutoPaymentUpdateStatusResponse toDto(AutoPayment autoPayment);
 
-    AutoPayment toEntity(StatusUpdateRequest request, AutoPayment autoPayment);
+    default AutoPayment toEntity(AutoPaymentStatusUpdateRequest request, AutoPayment autoPayment) {
+        return autoPayment;
+    }
 
-    default Page<AutoPaymentResponse> toDtoPage(Page<AutoPayment> page) {
+    default Page<AutoPaymentUpdateStatusResponse> toDtoPage(Page<AutoPayment> page) {
         return page.map(this::toDto);
     }
 }

@@ -42,8 +42,8 @@ com.auto_payments
 
 ### Теория (roadmap)
 
-- [X] DispatcherServlet — центральный сервлет
-- [X] REST API best practices (status codes, HATEOAS)
+- [ ] DispatcherServlet — центральный сервлет
+- [ ] REST API best practices (status codes, HATEOAS)
 
 | Параметр         | Значение                                                        |
 |------------------|-----------------------------------------------------------------|
@@ -93,8 +93,8 @@ HTTP Response
 
 ### Теория (roadmap)
 
-- [X] DispatcherServlet — центральный сервлет (глубоко)
-- [X] Filter, Interceptor, HandlerMapping
+- [ ] DispatcherServlet — центральный сервлет (глубоко)
+- [ ] Filter, Interceptor, HandlerMapping
 
 ## 3. Контроллеры
 
@@ -123,8 +123,8 @@ HTTP Response
 
 ### Теория (roadmap)
 
-- [X] Controller methods: @GetMapping, @PostMapping, etc.
-- [X] @RequestBody, @ResponseBody, @PathVariable, @RequestParam
+- [ ] Controller methods: @GetMapping, @PostMapping, etc.
+- [ ] @RequestBody, @ResponseBody, @PathVariable, @RequestParam
 
 ## 4. Эндпоинты
 
@@ -510,7 +510,7 @@ GET /api/v1/operations/{id}
 
 ### Теория (roadmap)
 
-- [X] Validation: @Valid, Bean Validation (Hibernate Validator)
+- [ ] Validation: @Valid, Bean Validation (Hibernate Validator)
 
 ## 5. Валидация (Bean Validation / Hibernate Validator)
 
@@ -538,8 +538,8 @@ IF period == CUSTOM THEN customIntervalSeconds MUST NOT BE NULL AND > 0
 
 ### Теория (roadmap)
 
-- [X] Global exception handling patterns
-- [X] Exception handling: @ControllerAdvice, @ExceptionHandler
+- [ ] Global exception handling patterns
+- [ ] Exception handling: @ControllerAdvice, @ExceptionHandler
 
 ## 6. Global Exception Handling
 
@@ -579,7 +579,7 @@ IF period == CUSTOM THEN customIntervalSeconds MUST NOT BE NULL AND > 0
 
 ### Теория (roadmap)
 
-- [X] CORS configuration
+- [ ] CORS configuration
 
 ## 7. CORS Configuration
 
@@ -610,8 +610,8 @@ Access-Control-Max-Age: 3600
 
 ### Теория (roadmap)
 
-- [X] Content negotiation
-- [X] HTTP message converters (Jackson, etc.)
+- [ ] Content negotiation
+- [ ] HTTP message converters (Jackson, etc.)
 
 ## 8. Content Negotiation
 
@@ -633,7 +633,7 @@ Access-Control-Max-Age: 3600
 
 ### Теория (roadmap)
 
-- [X] Filter, Interceptor, HandlerMapping
+- [ ] Filter, Interceptor, HandlerMapping
 
 ## 9. Filter и Interceptor
 
@@ -658,7 +658,7 @@ Access-Control-Max-Age: 3600
 
 ### Теория (roadmap)
 
-- [X] HTTP methods: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS
+- [ ] HTTP methods: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS
 
 ## 10. HTTP Methods — сводка
 
@@ -686,7 +686,7 @@ Access-Control-Max-Age: 3600
 
 ### Теория (roadmap)
 
-- [X] HTTP status codes: 2xx, 3xx, 4xx, 5xx
+- [ ] HTTP status codes: 2xx, 3xx, 4xx, 5xx
 
 ## 12. HTTP-статусы (сводка)
 

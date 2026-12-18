@@ -1,4 +1,4 @@
-package com.auto_payments.dto;
+package com.auto_payments.dto.rs;
 
 public record ErrorResponse(
         String type,

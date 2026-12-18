@@ -1,9 +1,11 @@
 package com.auto_payments.controller;
 
-import com.auto_payments.dto.OperationResponse;
+import com.auto_payments.dto.rs.OperationResponse;
+import com.auto_payments.model.AutoPaymentStatus;
 import com.auto_payments.model.PageResponse;
-import com.auto_payments.model.mapper.OperationMapper;
+import com.auto_payments.service.OperationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,23 +16,21 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class OperationController {
 
-    private final OperationMapper operationMapper;
+    private final OperationService operationService;
 
-    @GetMapping("/operations/{uuid}")
-    public ResponseEntity<OperationResponse> getOperationById(@PathVariable UUID uuid) {
-        //TODO тут должна быть логика операций
-        return ResponseEntity.status(200).body(operationMapper.toDto(null));
+    @GetMapping("/operations/{id}")
+    public ResponseEntity<OperationResponse> getOperationById(@PathVariable UUID id) {
+        return ResponseEntity.status(200).body(operationService.getById(id));
     }
 
 
-    @GetMapping("/auto-payments/{uuid}/operations")
+    @GetMapping("/auto-payments/{id}/operations")
     public PageResponse<OperationResponse> getOperationsPage(
-            @PathVariable UUID uuid,
+            @PathVariable UUID id,
+            @RequestParam(required = false) AutoPaymentStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-//        Page<AutoPaymentResponse> pageable =
-        //TODO тут должна быть логика операций
-        return PageResponse.from(null);
+        return PageResponse.from(operationService.findAllByAutoPaymentId(id, PageRequest.of(page, size)));
     }
 }

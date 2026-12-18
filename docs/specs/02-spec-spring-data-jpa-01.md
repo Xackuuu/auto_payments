@@ -42,8 +42,8 @@ com.auto_payments
 
 ### Теория (roadmap)
 
-- [ ] @Entity, @Table, @Id, @GeneratedValue
-- [ ] @Transactional management: @Transactional (propagation, isolation, rollbackFor)
+- [X] @Entity, @Table, @Id, @GeneratedValue
+- [X] @Transactional management: @Transactional (propagation, isolation, rollbackFor)
 
 | Параметр         | Значение                                                        |
 |------------------|-----------------------------------------------------------------|
@@ -128,10 +128,10 @@ AutoPayment 1 ──── * N  Operation
 
 ### Теория (roadmap)
 
-- [ ] @Entity, @Table, @Id, @GeneratedValue (практика)
-- [ ] @OneToMany, @ManyToOne, @OneToOne, @ManyToMany
-- [ ] Cascade types и orphanRemoval
-- [ ] Fetch types: EAGER vs LAZY
+- [X] @Entity, @Table, @Id, @GeneratedValue (практика)
+- [X] @OneToMany, @ManyToOne, @OneToOne, @ManyToMany
+- [X] Cascade types и orphanRemoval
+- [X] Fetch types: EAGER vs LAZY
 
 ## 3. Репозитории (Spring Data JPA)
 
@@ -216,9 +216,9 @@ public interface AutoPaymentRepositoryCustom {
 
 ### Теория (roadmap)
 
-- [ ] Spring Data JPA repositories: custom queries, @Query
-- [ ] Pagination и Specification API
-- [ ] N+1 problem и способы решения (@EntityGraph, JOIN FETCH)
+- [X] Spring Data JPA repositories: custom queries, @Query
+- [X] Pagination и Specification API
+- [X] N+1 problem и способы решения (@EntityGraph, JOIN FETCH)
 
 ## 4. JPA Lifecycle
 
@@ -273,8 +273,8 @@ void onUpdate() {
 
 ### Теория (roadmap)
 
-- [ ] JPA lifecycle entities: new, managed, detached, removed
-- [ ] Entity listeners и callbacks
+- [X] JPA lifecycle entities: new, managed, detached, removed
+- [X] Entity listeners и callbacks
 
 ## 5. Dirty Checking и Flush
 
@@ -303,7 +303,7 @@ void onUpdate() {
 
 ### Теория (roadmap)
 
-- [ ] Dirty checking и flush
+- [X] Dirty checking и flush
 
 ## 6. @Transactional
 
@@ -345,7 +345,7 @@ void onUpdate() {
 
 ### Теория (roadmap)
 
-- [ ] @Transactional management: @Transactional (propagation, isolation, rollbackFor)
+- [X] @Transactional management: @Transactional (propagation, isolation, rollbackFor)
 
 ## 7. Optimistic Locking (@Version)
 
@@ -374,7 +374,7 @@ private Integer version;
 
 ### Теория (roadmap)
 
-- [ ] Optimistic locking (@Version) vs Pessimistic locking
+- [X] Optimistic locking (@Version) vs Pessimistic locking
 
 ## 8. Pagination и Specification API
 
@@ -418,7 +418,7 @@ Page<AutoPayment> result = repository.findAll(spec, pageable);
 
 ### Теория (roadmap)
 
-- [ ] Pagination и Specification API
+- [X] Pagination и Specification API
 
 ## 9. Cascade types и orphanRemoval
 
@@ -445,7 +445,7 @@ Page<AutoPayment> result = repository.findAll(spec, pageable);
 
 ### Теория (roadmap)
 
-- [ ] Cascade types и orphanRemoval
+- [X] Cascade types и orphanRemoval
 
 ## 10. Fetch types: EAGER vs LAZY
 
@@ -483,7 +483,7 @@ Page<AutoPayment> result = repository.findAll(spec, pageable);
 
 ### Теория (roadmap)
 
-- [ ] Fetch types: EAGER vs LAZY
+- [X] Fetch types: EAGER vs LAZY
 
 ## 12. Ограничения
 

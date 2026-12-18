@@ -1,3 +1,19 @@
+server:
+  port: 8888
 spring:
   application:
     name: auto_payments
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-migration-naming: true
+  jpa:
+    hibernate:
+      ddl-auto: update
+  datasource:
+    url: jdbc:postgresql://localhost:5432/auto_payments
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+jwt:
+  expiration-ms: 2592000000

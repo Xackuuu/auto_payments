@@ -1,7 +1,7 @@
 package com.auto_payments.model.mapper;
 
-import com.auto_payments.dto.AutoPaymentCreateRequest;
-import com.auto_payments.dto.AutoPaymentResponse;
+import com.auto_payments.dto.rq.AutoPaymentCreateRequest;
+import com.auto_payments.dto.rs.AutoPaymentResponse;
 import com.auto_payments.model.AutoPayment;
 import org.mapstruct.Mapper;
 import org.springframework.data.domain.Page;

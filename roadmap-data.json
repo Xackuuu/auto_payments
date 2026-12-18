@@ -1107,64 +1107,64 @@
       "Spring Data JPA / Hibernate" : {
         "subItems" : {
           "Fetch types: EAGER vs LAZY" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Database migrations: Flyway, Liquibase" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Pagination и Specification API" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Optimistic locking (@Version) vs Pessimistic locking" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Type converters и AttributeConverter" : {
             "practice" : false,
             "theory" : false
           },
           "Cascade types и orphanRemoval" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Dirty checking и flush" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Spring Data JPA repositories: custom queries, @Query" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Second-level cache (Ehcache, Hibernate Cache)" : {
             "practice" : false,
             "theory" : false
           },
           "@OneToMany, @ManyToOne, @OneToOne, @ManyToMany" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "JPA lifecycle entities: new, managed, detached, removed" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "@Entity, @Table, @Id, @GeneratedValue" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Transactional management: @Transactional (propagation, isolation, rollbackFor)" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Entity listeners и callbacks" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "N+1 problem и способы решения (@EntityGraph, JOIN FETCH)" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           }
         },
         "checked" : false

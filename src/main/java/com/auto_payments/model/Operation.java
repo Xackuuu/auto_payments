@@ -2,13 +2,22 @@ package com.auto_payments.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "operations")
+@Table(name = "operations", indexes = {
+        @Index(name = "idx_operation_auto_payment_id", columnList = "auto_payment_id"),
+        @Index(name = "idx_operation_status", columnList = "status"),
+        @Index(name = "idx_operation_executed_at", columnList = "executed_at")
+})
+@Getter @Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Operation {
 
     @Id
@@ -22,7 +31,7 @@ public class Operation {
     @JoinColumn(name = "auto_payment_id", insertable = false, updatable = false, nullable = false)
     private AutoPayment autoPayment;
 
-    @Column(name = "amount", nullable = false, precision = 19, scale = 2)
+    @Column(name = "amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 
     @Column(name = "currency", nullable = false, length = 3)
@@ -42,5 +51,8 @@ public class Operation {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-
+    @PrePersist
+    public void prePersist() {
+        createdAt = LocalDateTime.now();
+    }
 }
