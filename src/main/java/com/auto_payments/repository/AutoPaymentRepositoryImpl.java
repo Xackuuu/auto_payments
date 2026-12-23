@@ -19,7 +19,7 @@ public class AutoPaymentRepositoryImpl implements AutoPaymentRepositoryCustom {
 
     @Override
     public Page<AutoPayment> findByFilters(AutoPaymentFilter filter, Pageable pageable) {
-        Specification<AutoPayment> spec = Specification.where((Specification<AutoPayment>) null);
+        Specification<AutoPayment> spec = Specification.unrestricted();
 
         Specification<AutoPayment> statusSpec = AutoPaymentSpecifications.hasStatus(filter.status());
         if (statusSpec != null) spec = spec.and(statusSpec);

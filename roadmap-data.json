@@ -1050,52 +1050,52 @@
       "Spring MVC" : {
         "subItems" : {
           "DispatcherServlet — центральный сервлет" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "CORS configuration" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "REST API best practices (status codes, HATEOAS)" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "@RequestBody, @ResponseBody, @PathVariable, @RequestParam" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "HTTP message converters (Jackson, etc.)" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Content negotiation" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Validation: @Valid, Bean Validation (Hibernate Validator)" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Global exception handling patterns" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Exception handling: @ControllerAdvice, @ExceptionHandler" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Spring WebFlux (reactive web)" : {
             "practice" : false,
             "theory" : false
           },
           "Filter, Interceptor, HandlerMapping" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Controller methods: @GetMapping, @PostMapping, etc." : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "File upload и download" : {
             "practice" : false,
