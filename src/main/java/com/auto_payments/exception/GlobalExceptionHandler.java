@@ -23,8 +23,8 @@ public class GlobalExceptionHandler {
         log.error("Ошибка: ", e);
         return new ErrorResponse(
                 URI.create("about:blank").toString(),
-                HttpStatus.BAD_REQUEST.toString(),
-                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.INTERNAL_SERVER_ERROR.toString(),
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 e.getMessage(),
                 request.getRequestURI()
         );
@@ -85,7 +85,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ConflictException.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT)
-    public ErrorResponse handleTransactionSystemException(TransactionSystemException e, HttpServletRequest request) {
+    public ErrorResponse handleConflictException(ConflictException e, HttpServletRequest request) {
         log.error("Ошибка: ", e);
         return new ErrorResponse(
                 URI.create("about:blank").toString(),

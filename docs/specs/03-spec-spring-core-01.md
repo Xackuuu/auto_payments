@@ -42,8 +42,8 @@ com.auto_payments
 
 ### Теория (roadmap)
 
-- [ ] IoC (Inversion of Control) контейнер
-- [ ] DI (Dependency Injection) — constructor, field, setter
+- [X] IoC (Inversion of Control) контейнер
+- [X] DI (Dependency Injection) — constructor, field, setter
 
 | Параметр         | Значение                                                        |
 |------------------|-----------------------------------------------------------------|
@@ -55,10 +55,10 @@ com.auto_payments
 
 ### Теория (roadmap)
 
-- [ ] @Component, @Service, @Repository, @Controller, @RestController
-- [ ] @Autowired, @Qualifier, @Primary
-- [ ] Bean lifecycle и BeanFactory vs ApplicationContext
-- [ ] Bean scopes: singleton, prototype, request, session, application, websocket
+- [X] @Component, @Service, @Repository, @Controller, @RestController
+- [X] @Autowired, @Qualifier, @Primary
+- [X] Bean lifecycle и BeanFactory vs ApplicationContext
+- [X] Bean scopes: singleton, prototype, request, session, application, websocket
 
 ## 2. Сущности (из Stage 2 — JPA)
 
@@ -99,8 +99,8 @@ com.auto_payments
 
 ### Теория (roadmap)
 
-- [ ] @Configuration, @Bean
-- [ ] BeanPostProcessor, BeanFactoryPostProcessor
+- [X] @Configuration, @Bean
+- [X] BeanPostProcessor, BeanFactoryPostProcessor
 
 ## 3. Архитектура слоёв (IoC/DI)
 
@@ -136,7 +136,7 @@ com.auto_payments
 
 ### Теория (roadmap)
 
-- [ ] @RequestBody, @ResponseBody, @PathVariable, @RequestParam (практика)
+- [X] @RequestBody, @ResponseBody, @PathVariable, @RequestParam (практика)
 
 ## 4. Сервисы (бизнес-логика)
 
@@ -194,7 +194,7 @@ com.auto_payments
 
 ### Теория (roadmap)
 
-- [ ] Event-driven architecture в Spring
+- [X] Event-driven architecture в Spring
 
 ## 5. Spring Events
 
@@ -236,7 +236,7 @@ com.auto_payments
 
 ### Теория (roadmap)
 
-- [ ] AOP: AspectJ, @Aspect, @Before, @After, @Around
+- [X] AOP: AspectJ, @Aspect, @Before, @After, @Around
 
 ## 6. AOP — Логирование
 
@@ -263,8 +263,8 @@ com.auto_payments
 
 ### Теория (roadmap)
 
-- [ ] Spring Expression Language (SpEL)
-- [ ] Resource abstraction и PropertySource
+- [X] Spring Expression Language (SpEL)
+- [X] Resource abstraction и PropertySource
 
 ## 7. Configuration (SpEL, @Bean)
 
@@ -292,7 +292,7 @@ app:
 
 ### Теория (roadmap)
 
-- [ ] (нет специальных тем)
+- [X] (нет специальных тем)
 
 ## 8. Ограничения
 
@@ -308,7 +308,7 @@ app:
 
 ### Теория (roadmap)
 
-- [ ] (нет специальных тем)
+- [X] (нет специальных тем)
 
 ## 9. Enum-значения
 
@@ -328,7 +328,7 @@ app:
 
 ### Теория (roadmap)
 
-- [ ] Bean scopes: singleton, prototype, request, session, application, websocket (практика)
+- [X] Bean scopes: singleton, prototype, request, session, application, websocket (практика)
 
 ## 10. Bean Scopes
 
@@ -346,7 +346,7 @@ app:
 
 ### Теория (roadmap)
 
-- [ ] Bean lifecycle и BeanFactory vs ApplicationContext (практика)
+- [X] Bean lifecycle и BeanFactory vs ApplicationContext (практика)
 
 ## 11. Bean Lifecycle
 
@@ -361,7 +361,7 @@ app:
 
 ### Теория (roadmap)
 
-- [ ] DI (Dependency Injection) — constructor, field, setter (практика)
+- [X] DI (Dependency Injection) — constructor, field, setter (практика)
 
 ## 12. Dependency Injection
 
@@ -375,7 +375,7 @@ app:
 
 ### Теория (roadmap)
 
-- [ ] HTTP status codes: 2xx, 3xx, 4xx, 5xx (справочно)
+- [X] HTTP status codes: 2xx, 3xx, 4xx, 5xx (справочно)
 
 ## 13. HTTP-статусы (сводка)
 

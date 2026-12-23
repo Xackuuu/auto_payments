@@ -15,10 +15,4 @@ public enum AutoPaymentStatus {
     public boolean canTransitionTo(AutoPaymentStatus target) {
         return ALLOWED.getOrDefault(this, Set.of()).contains(target);
     }
-
-    public void validateTransitionTo(AutoPaymentStatus target) {
-        if (!canTransitionTo(target)) {
-            throw new IllegalStateException("Transition " + this + " -> " + target + " is not allowed");
-        }
-    }
 }

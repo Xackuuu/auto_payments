@@ -1221,52 +1221,52 @@
       "Spring Core" : {
         "subItems" : {
           "Bean lifecycle и BeanFactory vs ApplicationContext" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Bean scopes: singleton, prototype, request, session, application, websocket" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "AOP: AspectJ, @Aspect, @Before, @After, @Around" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "@Component, @Service, @Repository, @Controller, @RestController" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "DI (Dependency Injection) — constructor, field, setter" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "BeanPostProcessor, BeanFactoryPostProcessor" : {
             "practice" : false,
             "theory" : false
           },
           "IoC (Inversion of Control) контейнер" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Spring Expression Language (SpEL)" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "@Autowired, @Qualifier, @Primary" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Event-driven architecture в Spring" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Resource abstraction и PropertySource" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "@Configuration, @Bean" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           }
         },
         "checked" : false

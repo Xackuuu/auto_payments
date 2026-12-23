@@ -1,6 +1,7 @@
 package com.auto_payments.controller;
 
 import com.auto_payments.dto.rq.AutoPaymentCreateRequest;
+import com.auto_payments.dto.rq.AutoPaymentFilter;
 import com.auto_payments.dto.rq.AutoPaymentStatusUpdateRequest;
 import com.auto_payments.dto.rq.AutoPaymentUpdateRequest;
 import com.auto_payments.dto.rs.AutoPaymentResponse;
@@ -10,6 +11,7 @@ import com.auto_payments.service.AutoPaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,10 +36,9 @@ public class AutoPaymentController {
 
     @GetMapping("/auto-payments")
     public PageResponse<AutoPaymentResponse> getAutoPaymentPage(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size
+            AutoPaymentFilter filter, Pageable pageable
     ) {
-        return PageResponse.from(autoPaymentService.findAll(PageRequest.of(page, size)));
+        return PageResponse.from(autoPaymentService.findAll(filter, pageable));
     }
 
     @PutMapping("/auto-payments/{id}")
