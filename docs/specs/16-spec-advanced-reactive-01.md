@@ -218,62 +218,82 @@ Request → DispatcherHandler
     → Response (async, non-blocking)
 ```
 
-### 3.2. Functional Endpoints
+### 3.2. Functional Endpoints — RouterFunction
 
-```java
-@Configuration
-public class RoutingConfig {
+**Таз на `RoutingConfig`:**
 
-    @Bean
-    public RouterFunction<ServerResponse> routes(AutoPaymentHandler handler) {
-        return RouterFunctions.route()
-            .POST("/api/v1/auto-payments", handler::create)
-            .GET("/api/v1/auto-payments/{id}", handler::findById)
-            .GET("/api/v1/auto-payments", handler::findAll)
-            .PUT("/api/v1/auto-payments/{id}", handler::update)
-            .DELETE("/api/v1/auto-payments/{id}", handler::delete)
-            .PATCH("/api/v1/auto-payments/{id}/status", handler::updateStatus)
-            .build();
-    }
-}
-```
+**Класс:** `RoutingConfig`
+**Пакет:** `com.auto_payments.config`
+**Аннотации:** `@Configuration`
 
-### 3.3. Handler
+**Метод:** `routes(AutoPaymentHandler handler)` → `RouterFunction<ServerResponse>`
+**Принимает:** `AutoPaymentHandler`
+**Возвращает:** `RouterFunction<ServerResponse>`
+**Логика:** Определить 6 route:
 
-```java
-@Component
-public class AutoPaymentHandler {
+| HTTP | Path | Handler метод |
+|------|------|---------------|
+| `POST` | `/api/v1/auto-payments` | `handler::create` |
+| `GET` | `/api/v1/auto-payments/{id}` | `handler::findById` |
+| `GET` | `/api/v1/auto-payments` | `handler::findAll` |
+| `PUT` | `/api/v1/auto-payments/{id}` | `handler::update` |
+| `DELETE` | `/api/v1/auto-payments/{id}` | `handler::delete` |
+| `PATCH` | `/api/v1/auto-payments/{id}/status` | `handler::updateStatus` |
 
-    private final AutoPaymentService service;
+> **Задание:** Создать `RouterFunction` с 6 route definitions.
 
-    public Mono<ServerResponse> create(ServerRequest request) {
-        return request.bodyToMono(AutoPaymentCreateRequest.class)
-            .flatMap(service::create)
-            .flatMap(payment -> ServerResponse.created(URI.create("/api/v1/auto-payments/" + payment.getId()))
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(payment));
-    }
+---
 
-    public Mono<ServerResponse> findById(ServerRequest request) {
-        String id = request.pathVariable("id");
-        return service.findById(id)
-            .flatMap(payment -> ServerResponse.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(payment))
-            .defaultIfEmpty(ServerResponse.notFound().build());
-    }
+### 3.3. Handler — Functional Endpoints
 
-    public Mono<ServerResponse> findAll(ServerRequest request) {
-        int page = request.queryParam("page").map(Integer::parseInt).orElse(0);
-        int size = request.queryParam("size").map(Integer::parseInt).orElse(20);
-        return service.findAll(PageRequest.of(page, size))
-            .collectList()
-            .flatMap(payments -> ServerResponse.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(payments));
-    }
-}
-```
+**Таз на `AutoPaymentHandler`:**
+
+**Класс:** `AutoPaymentHandler`
+**Пакет:** `com.auto_payments.reactive`
+**Аннотация:** `@Component`
+**Зависимости:** `AutoPaymentReactiveService`
+
+**Метод 1:** `create(ServerRequest request)` → `Mono<ServerResponse>`
+**Логика:** `request.bodyToMono(AutoPaymentCreateRequest.class)` → `flatMap(service::create)` → `ServerResponse.created()` с телом ответа.
+
+**Метод 2:** `findById(ServerRequest request)` → `Mono<ServerResponse>`
+**Логика:** Извлечь `id` из path → `service.findById(id)` → `ServerResponse.ok()` или `notFound()`.
+
+**Метод 3:** `findAll(ServerRequest request)` → `Mono<ServerResponse>`
+**Логика:** Извлечь `page` и `size` из query params → `service.findAll(PageRequest.of(page, size))` → `collectList()` → `ServerResponse.ok()`.
+
+**Метод 4:** `update(ServerRequest request)` → `Mono<ServerResponse>`
+**Логика:** Извлечь `id` из path → `request.bodyToMono(AutoPaymentUpdateRequest.class)` → `flatMap(service::update)` → `ServerResponse.ok()`.
+
+**Метод 5:** `delete(ServerRequest request)` → `Mono<ServerResponse>`
+**Логика:** Извлечь `id` из path → `service.delete(id)` → `ServerResponse.noContent()`.
+
+**Метод 6:** `updateStatus(ServerRequest request)` → `Mono<ServerResponse>`
+**Логика:** Извлечь `id` из path → `request.bodyToMono(StatusUpdateRequest.class)` → `flatMap(service::updateStatus)` → `ServerResponse.ok()`.
+
+> **Задание:** Создать `AutoPaymentHandler` с 6 методами для CRUD операций.
+
+---
+
+### 3.4. ReactiveService
+
+**Таз на `ReactiveService`:**
+
+**Класс:** `ReactiveService`
+**Пакет:** `com.auto_payments.reactive`
+
+**Метод:** `findAll()` → `Flux<AutoPayment>`
+**Возвращает:** `Flux<AutoPayment>` — все автоплатежи
+
+**Метод:** `findById(String id)` → `Mono<AutoPayment>`
+**Принимает:** `String id`
+**Возвращает:** `Mono<AutoPayment>` — один автоплатёж
+
+**Метод:** `findByStatus(AutoPaymentStatus status)` → `Flux<AutoPayment>`
+**Принимает:** `AutoPaymentStatus`
+**Возвращает:** `Flux<AutoPayment>` — платежи по статусу
+
+> **Задание:** Создать reactive service layer с Mono/Flux методами.
 
 ### 3.4. WebFlux vs Spring MVC
 
@@ -423,25 +443,46 @@ Flux<AutoPayment> flux = Flux.fromIterable(ids)
 
 ### 6.2. Reactive Repository
 
-```java
-public interface AutoPaymentReactiveRepository extends ReactiveCrudRepository<AutoPayment, String> {
-    Flux<AutoPayment> findByStatus(AutoPaymentStatus status);
-    Mono<AutoPayment> findById(String id);
-}
-```
+**Таз на `AutoPaymentReactiveRepository`:**
 
-### 6.3. R2DBC (Reactive JDBC)
+**Интерфейс:** `AutoPaymentReactiveRepository`
+**Пакет:** `com.auto_payments.r2dbc`
+**Расширяет:** `ReactiveCrudRepository<AutoPayment, String>`
 
-```xml
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-data-r2dbc</artifactId>
-</dependency>
-<dependency>
-    <groupId>io.r2dbc</groupId>
-    <artifactId>r2dbc-postgresql</artifactId>
-</dependency>
-```
+**Методы:**
+
+| Метод | Возвращает | Описание |
+|-------|-----------|----------|
+| `findByStatus(AutoPaymentStatus status)` | `Flux<AutoPayment>` | Найти по статусу |
+| `findById(String id)` | `Mono<AutoPayment>` | Найти по ID |
+| `findAll()` | `Flux<AutoPayment>` | Все записи |
+| `count()` | `Mono<Long>` | Количество записей |
+
+> **Задание:** Создать `ReactiveCrudRepository` с методами findByStatus, findById.
+
+---
+
+### 6.3. R2DBC Configuration
+
+**Таз на `R2DBCConfig`:**
+
+**Класс:** `R2DBCConfig`
+**Пакет:** `com.auto_payments.r2dbc`
+**Аннотации:** `@Configuration`
+
+**Метод:** `connectionFactory()` → `ConnectionFactory`
+**Возвращает:** `ConnectionFactory` для R2DBC PostgreSQL
+
+> **Задание:** Настроить R2DBC connection factory.
+
+**Зависимости в `pom.xml`:**
+
+| Зависимость | Описание |
+|-------------|----------|
+| `spring-boot-starter-data-r2dbc` | Reactive data access |
+| `r2dbc-postgresql` | PostgreSQL driver для R2DBC |
+
+> **Задание:** Добавить R2DBC зависимости в `pom.xml`.
 
 ---
 

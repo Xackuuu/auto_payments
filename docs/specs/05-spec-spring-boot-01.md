@@ -41,8 +41,8 @@ com.auto_payments
 
 ### Теория (roadmap)
 
-- [ ] Spring Boot starters
-- [ ] Auto-configuration и @EnableAutoConfiguration
+- [X] Spring Boot starters
+- [X] Auto-configuration и @EnableAutoConfiguration
 
 | Параметр         | Значение                                                        |
 |------------------|-----------------------------------------------------------------|
@@ -61,7 +61,6 @@ com.auto_payments
 | `dev`    | Локальная разработка (H2, debug logging)        | `spring.profiles.active=dev`           |
 | `test`   | Тестирование (H2, Testcontainers)               | `spring.profiles.active=test`          |
 | `prod`   | Продакшен (PostgreSQL, info logging)            | `spring.profiles.active=prod`          |
-| `ci`     | CI/CD pipeline (H2, без автоплатежей)           | `spring.profiles.active=ci`            |
 
 ### 2.2. Конфигурация по профилям
 
@@ -145,8 +144,8 @@ logging:
 
 ### Теория (roadmap)
 
-- [ ] Profiles (dev, prod, test и т.д.)
-- [ ] Externalized Configuration
+- [X] Profiles (dev, prod, test и т.д.)
+- [X] Externalized Configuration
 
 ## 3. Externalized Configuration
 
@@ -164,45 +163,52 @@ logging:
 
 ### 3.2. @ConfigurationProperties
 
-```java
-@ConfigurationProperties(prefix = "app")
-@Data
-public class AppProperties {
-    private Storage storage = new Storage();
-    private Logging logging = new Logging();
+**Необходимо создать конфигурационный класс:**
 
-    @Data
-    public static class Storage {
-        private int initialCapacity = 1000;
-        private float loadFactor = 0.75f;
-    }
+**Класс:** `AppProperties`
+**Пакет:** `com.auto_payments.config`
+**Аннотации:** `@ConfigurationProperties(prefix = "app")`, `@Data` (Lombok)
+**Возвращает:** объект с вложенными конфигурациями `Storage` и `Logging`
+**Логика:** связывает свойства из `application.yml` с полями Java-класса.
 
-    @Data
-    public static class Logging {
-        private boolean enabled = true;
-        private String level = "INFO";
-    }
-}
-```
+**Поля класса `AppProperties`:**
 
-**application.yml:**
+| Поле | Вложенный класс | Тип | Значение по умолчанию | Описание |
+|------|----------------|-----|----------------------|----------|
+| `storage` | `Storage` | — | `new Storage()` | Конфигурация хранилища |
+| `logging` | `Logging` | — | `new Logging()` | Конфигурация логирования |
 
-```yaml
-app:
-  storage:
-    initial-capacity: 2000
-    load-factor: 0.8
-  logging:
-    enabled: true
-    level: DEBUG
-```
+**Поля класса `Storage` (вложенный статический):**
+
+| Поле | Тип | Значение по умолчанию | Описание |
+|------|-----|----------------------|----------|
+| `initialCapacity` | `int` | 1000 | Начальная ёмкость хранилища |
+| `loadFactor` | `float` | 0.75f | Коэффициент загрузки |
+
+**Поля класса `Logging` (вложенный статический):**
+
+| Поле | Тип | Значение по умолчанию | Описание |
+|------|-----|----------------------|----------|
+| `enabled` | `boolean` | true | Включено ли логирование |
+| `level` | `String` | "INFO" | Уровень логирования |
+
+**Свойства в `application.yml`:**
+
+| Свойство | Тип | Описание |
+|----------|-----|----------|
+| `app.storage.initial-capacity` | `int` | Начальная ёмкость хранилища |
+| `app.storage.load-factor` | `float` | Коэффициент загрузки |
+| `app.logging.enabled` | `boolean` | Включено ли логирование |
+| `app.logging.level` | `String` | Уровень логирования |
+
+> **Задание:** Создать класс `AppProperties` с вложенными статическими классами `Storage` и `Logging`. Использовать Lombok `@Data`. Добавить `@ConfigurationProperties` с prefix `"app"`. В `application.yml` прописать соответствующие свойства.
 
 ---
 
 ### Теория (roadmap)
 
-- [ ] application.properties / application.yml
-- [ ] Externalized Configuration
+- [X] application.properties / application.yml
+- [X] Externalized Configuration
 
 ## 4. Auto-configuration
 
@@ -222,19 +228,30 @@ app:
 
 ### 4.3. Отключение auto-configuration
 
-```java
-@SpringBootApplication(exclude = {
-    DataSourceAutoConfiguration.class,
-    HibernateJpaAutoConfiguration.class
-})
-```
+**ТЗ на настройку:**
+
+**Метод:** Главный класс приложения (`AutoPaymentsApplication`)
+**Возвращает:** —
+**Принимает:** —
+**Логика:** Создать Spring Boot приложение с возможностью отключения auto-configuration через параметр `exclude`.
+
+> **Задание:** В `@SpringBootApplication` добавить `exclude` для `DataSourceAutoConfiguration.class` и `HibernateJpaAutoConfiguration.class` при необходимости.
+
+---
+
+### 4.4. Создание главного класса
+
+**Класс:** `AutoPaymentsApplication`
+**Пакет:** `com.auto_payments`
+**Аннотации:** `@SpringBootApplication`, `@EnableConfigurationProperties(AppProperties.class)`
+**Логика:** Точка входа приложения. Загружает контекст Spring Boot.
 
 ---
 
 ### Теория (roadmap)
 
-- [ ] Auto-configuration и @EnableAutoConfiguration
-- [ ] @ConditionalOnClass, @ConditionalOnMissingBean и др.
+- [X] Auto-configuration и @EnableAutoConfiguration
+- [X] @ConditionalOnClass, @ConditionalOnMissingBean и др.
 
 ## 5. Starters
 
@@ -269,8 +286,8 @@ spring-boot-starter-webmvc
 
 ### Теория (roadmap)
 
-- [ ] Spring Boot starters
-- [ ] Транзитивные зависимости starters
+- [X] Spring Boot starters
+- [X] Транзитивные зависимости starters
 
 ## 6. Embedded Servers
 
@@ -298,7 +315,7 @@ spring-boot-starter-webmvc
 
 ### Теория (roadmap)
 
-- [ ] Embedded servers (Tomcat, Jetty, Undertow)
+- [X] Embedded servers (Tomcat, Jetty, Undertow)
 
 ## 7. Actuator
 
@@ -357,31 +374,35 @@ spring-boot-starter-webmvc
 
 ### 7.4. Custom Actuator
 
-```java
-@Component
-public class AutoPaymentHealthIndicator implements HealthIndicator {
-    @Override
-    public Health health() {
-        int activePayments = autoPaymentService.countActive();
-        if (activePayments > 10000) {
-            return Health.down()
-                .withDetail("activePayments", activePayments)
-                .withDetail("message", "Too many active payments")
-                .build();
-        }
-        return Health.up()
-            .withDetail("activePayments", activePayments)
-            .build();
-    }
-}
-```
+**ТЗ на Health Indicator:**
+
+**Класс:** `AutoPaymentHealthIndicator`
+**Пакет:** `com.auto_payments.health`
+**Аннотации:** `@Component`, реализация `HealthIndicator`
+**Метод:** `health()` → `Health`
+**Принимает:** —
+**Логика:** Проверяет количество активных автоплатежей. Если `countActive() > 10000` — статус `DOWN`, иначе `UP`. В детали добавляет `activePayments`.
+
+> **Задание:** Создать `HealthIndicator` с логикой проверки количества активных платежей. Использовать `Health.up()` / `Health.down()` с `withDetail()`.
+
+---
+
+### 7.5. Настройка Actuator endpoints
+
+**Свойства в `application.yml`:**
+
+| Свойство | Значение | Описание |
+|----------|----------|----------|
+| `management.endpoints.web.exposure.include` | `health,info,metrics` | Какие endpointsExpose |
+| `management.endpoint.health.show-details` | `always` | Показывать детали |
+| `management.endpoint.health.show-components` | `always` | Показывать компоненты |
 
 ---
 
 ### Теория (roadmap)
 
-- [ ] Actuator: health, metrics, info endpoints
-- [ ] Custom actuators
+- [X] Actuator: health, metrics, info endpoints
+- [X] Custom actuators
 
 ## 8. DevTools
 
@@ -412,7 +433,7 @@ spring:
 
 ### Теория (roadmap)
 
-- [ ] DevTools
+- [X] DevTools
 
 ## 9. Spring Boot Test
 
@@ -427,78 +448,83 @@ spring:
 | `@TestConfiguration`   | Тестовая конфигурация                         |
 | `@AutoConfigureTestDatabase` | Переопределение тестовой БД             |
 
-### 9.2. @SpringBootTest
+### 9.2. @SpringBootTest — Интеграционные тесты
 
-```java
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class AutoPaymentIntegrationTest {
-    @Autowired
-    private TestRestTemplate restTemplate;
+**ТЗ на интеграционный тест:**
 
-    @Autowired
-    private AutoPaymentRepository repository;
+**Класс:** `AutoPaymentIntegrationTest`
+**Пакет:** `com.auto_payments.test.integration`
+**Аннотации:** `@SpringBootTest(webEnvironment = RANDOM_PORT)`, `@AutoConfigureTestDatabase`
+**Зависимости (Autowired):** `TestRestTemplate`, `AutoPaymentRepository`
+**Метод:** `shouldCreateAutoPayment()` → `void`
+**Логика:** Полный flow: создать автоплатёж через REST → получить по ID → обновить → удалить → проверить удаление.
 
-    @Test
-    void shouldCreateAutoPayment() {
-        // test
-    }
-}
-```
+> **Задание:** Создать интеграционный тест с полным CRUD flow. Использовать `TestRestTemplate` для HTTP-запросов.
 
-### 9.3. @WebMvcTest
+---
 
-```java
-@WebMvcTest(AutoPaymentController.class)
-class AutoPaymentControllerTest {
-    @Autowired
-    private MockMvc mockMvc;
+### 9.3. @WebMvcTest — Тесты контроллеров
 
-    @MockBean
-    private AutoPaymentService service;
+**ТЗ на тест контроллера:**
 
-    @Test
-    void shouldCreateAutoPayment() throws Exception {
-        given(service.create(any())).willReturn(autoPayment);
-        mockMvc.perform(post("/api/v1/auto-payments")
-                .contentType(APPLICATION_JSON)
-                .content(json))
-            .andExpect(status().isCreated());
-    }
-}
-```
+**Класс:** `AutoPaymentControllerTest`
+**Пакет:** `com.auto_payments.test.unit`
+**Аннотации:** `@WebMvcTest(AutoPaymentController.class)`
+**Зависимости (Autowired):** `MockMvc`
+**Mock (MockBean):** `AutoPaymentService`
+**Метод:** `shouldCreateAutoPayment()` → `void`
+**Логика:** Мокировать `service.create()` → отправить POST через `MockMvc` → проверить `status().isCreated()` и тело ответа.
 
-### 9.4. @DataJpaTest
+> **Задание:** Создать тест контроллера с `MockMvc`. Мокировать сервис через `@MockBean`. Проверить статус 201 и тело ответа.
 
-```java
-@DataJpaTest
-class AutoPaymentRepositoryTest {
-    @Autowired
-    private AutoPaymentRepository repository;
+---
 
-    @Test
-    void shouldFindByStatus() {
-        repository.save(autoPayment);
-        List<AutoPayment> result = repository.findByStatus(ACTIVE);
-        assertThat(result).hasSize(1);
-    }
-}
-```
+### 9.4. @DataJpaTest — Тесты репозиториев
+
+**Тазание на тест репозитория:**
+
+**Класс:** `AutoPaymentRepositoryTest`
+**Пакет:** `com.auto_payments.test.unit`
+**Аннотации:** `@DataJpaTest`
+**Зависимости (Autowired):** `AutoPaymentRepository`
+**Метод:** `shouldFindByStatus()` → `void`
+**Логика:** Сохранить `AutoPayment` через репозиторий → найти по `findByStatus(ACTIVE)` → проверить ``.
+
+> **Задание:** Создать тест репозитория с `@DataJpaTest`. Проверить методы `save()`, `findById()`, `findByStatus()`.
+
+---
+
+### 9.5. Тестовые данные
+
+**ТЗ на `TestDataFactory`:**
+
+**Класс:** `TestDataFactory`
+**Пакет:** `com.auto_payments.test.util`
+**Метод:** `createValidAutoPayment()` → `AutoPayment`
+**Принимает:** —
+**Логика:** Создать валидный объект `AutoPayment` со всеми обязательными полями (UUID, name, amount, currency, period, status, timestamps).
+
+**Метод:** `createValidAutoPaymentCreateRequest()` → `AutoPaymentCreateRequest`
+**Принимает:** —
+**Логика:** Создать валидный DTO для создания автоплатежа.
+
+> **Задание:** Создать утилиту для генерации тестовых данных.
 
 ---
 
 ### Теория (roadmap)
 
-- [ ] Spring Boot Test — @SpringBootTest, @WebMvcTest, @DataJpaTest
+- [X] Spring Boot Test — @SpringBootTest, @WebMvcTest, @DataJpaTest
 
 ## 10. Ограничения
 
-| Ограничение            | Значение                                    |
-|------------------------|---------------------------------------------|
-| Порт сервера           | 8080 (по умолчанию)                         |
-| Контекст path          | `/` (по умолчанию)                          |
-| Максимум потоков       | 200 (Tomcat)                                |
-| Таймаут подключения    | 10000 мс                                    |
-| Profiles               | dev, test, prod, ci                         |
+| Ограничение            | Значение        |
+|------------------------|-----------------|
+| Порт сервера           | 8888 (по умолчанию) |
+| Контекст path          | `/` (по умолчанию) |
+| Максимум потоков       | 200 (Tomcat)    |
+| Таймаут подключения    | 10000 мс        |
+| Profiles               | dev, test, prod |
 
 ---
 

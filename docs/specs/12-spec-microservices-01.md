@@ -293,35 +293,144 @@ Service A → Generate JWT (aud: Service B) → Service B → Validate JWT
 
 ## 7. Context Propagation
 
-### 7.1. HTTP Headers
+### 7.1. Context Propagation — HTTP Headers
 
-```java
-@Bean
-public RestTemplate restTemplate() {
-    return new RestTemplateBuilder()
-        .additionalInterceptors((request, body, execution) -> {
-            TraceContext traceContext = tracing.currentTraceContext().get();
-            if (traceContext != null) {
-                request.getHeaders().set("X-Trace-Id", traceContext.traceId());
-                request.getHeaders().set("X-Span-Id", traceContext.spanId());
-            }
-            return execution.execute(request, body);
-        })
-        .build();
-}
-```
+**Таз на `ContextPropagationService`:**
 
-### 7.2. Message Headers (RabbitMQ)
+**Класс:** `ContextPropagationService`
+**Пакет:** `com.auto_payments.service`
+**Аннотация:** `@Service`
 
-```java
-Message message = MessageBuilder
-    .withBody(payload)
-    .setHeader("X-Trace-Id", traceContext.traceId())
-    .setHeader("X-Span-Id", traceContext.spanId())
-    .build();
+**Метод:** `createRestTemplateWithTracing()` → `RestTemplate`
+**Возвращает:** `RestTemplate` с interceptor
+**Логика:** Создать `RestTemplateBuilder` с `ClientHttpRequestInterceptor`:
+1. Извлечь `TraceContext` из `tracing.currentTraceContext()`
+2. Если не null → добавить headers `X-Trace-Id` и `X-Span-Id`
+3. Выполнить запрос
 
-amqpTemplate.send(exchange, routingKey, message);
-```
+> **Задание:** Создать `RestTemplate` с interceptor для propagation trace context.
+
+---
+
+### 7.2. Context Propagation — Message Headers
+
+**Таз на propagation для RabbitMQ:**
+
+**Метод:** `sendMessageWithTraceContext(Object payload, String exchange, String routingKey)` → `void`
+**Принимает:** `Object payload`, `String exchange`, `String routingKey`
+**Логика:** Создать `Message` через `MessageBuilder.withBody(payload).setHeader("X-Trace-Id", traceId).setHeader("X-Span-Id", spanId)`. Отправить через `amqpTemplate.send()`.
+
+> **Задание:** Использовать `MessageBuilder.setHeader()` для propagation trace context в RabbitMQ.
+
+---
+
+### 7.3. TraceContext
+
+**Таз на `TraceContext`:**
+
+**Класс:** `TraceContext`
+**Пакет:** `com.auto_payments.tracing`
+
+| Поле | Тип | Описание |
+|------|-----|----------|
+| `traceId` | `String` | Идентификатор trace |
+| `spanId` | `String` | Идентификатор span |
+| `parentSpanId` | `String` | Идентификатор родительского span |
+| `sampled` | `Boolean` | Флаг семплирования |
+
+> **Задание:** Создать DTO для trace context.
+
+---
+
+### 7.4. TracingConfig
+
+**Таз на `TracingConfig`:**
+
+**Класс:** `TracingConfig`
+**Пакет:** `com.auto_payments.tracing`
+**Аннотации:** `@Configuration`
+
+**Метод:** `tracing()` → `Tracer`
+**Возвращает:** настроенный `Tracer` (Micrometer + Zipkin)
+
+> **Задание:** Создать конфигурацию distributed tracing с Micrometer и Zipkin.
+
+---
+
+### 7.5. ServiceAuthConfig
+
+**Таз на `ServiceAuthConfig`:**
+
+**Класс:** `ServiceAuthConfig`
+**Пакет:** `com.auto_payments.auth`
+**Аннотации:** `@Configuration`
+
+**Метод:** `serviceJwtDecoder()` → `JwtDecoder`
+**Возвращает:** `JwtDecoder` для валидации service-to-service JWT
+
+> **Задание:** Создать конфигурацию service-to-service аутентификации.
+
+---
+
+### 7.6. TokenGenerator
+
+**Таз на `TokenGenerator`:**
+
+**Класс:** `TokenGenerator`
+**Пакет:** `com.auto_payments.auth`
+
+**Метод:** `generateServiceToken(String sourceService, String targetService)` → `String`
+**Принимает:** `String sourceService`, `String targetService`
+**Возвращает:** `String` JWT token
+**Claims:**
+
+| Claim | Значение | Описание |
+|-------|----------|----------|
+| `sub` | `sourceService` | Идентификатор отправителя |
+| `aud` | `targetService` | Идентификатор получателя |
+| `exp` | now + 300s | TTL 5 минут |
+| `jti` | UUID | Уникальный ID |
+
+> **Задание:** Создать `TokenGenerator` для service-to-service JWT.
+
+---
+
+### 7.7. FeignClientConfig
+
+**Таз на `FeignClientConfig`:**
+
+**Класс:** `FeignClientConfig`
+**Пакет:** `com.auto_payments.config`
+**Аннотации:** `@Configuration`
+
+**Метод:** `requestInterceptor()` → `RequestInterceptor`
+**Возвращает:** `RequestInterceptor` для добавления auth header в Feign запросы
+
+> **Задание:** Создать `@FeignClient` конфигурацию с interceptor для propagation.
+
+---
+
+### 7.8. Gateway Filters
+
+**Таз на `AuthFilter`:**
+
+**Класс:** `AuthFilter`
+**Пакет:** `com.auto_payments.gateway`
+
+**Метод:** `filter(ServerWebExchange exchange, GatewayFilterChain chain)` → `Mono<Void>`
+**Логика:** Извлечь `Authorization` header → валидация JWT → добавить user info в headers → продолжить.
+
+**Таз на `RequestRateLimiter`:**
+
+**Метод:** `filter(ServerWebExchange exchange, GatewayFilterChain chain)` → `Mono<Void>`
+**Логика:** Проверить rate limit через Redis → если exceeded → вернуть 429 → иначе продолжить.
+
+**Таз на `CircuitBreakerFilter`:**
+
+**Метод:** `filter(ServerWebExchange exchange, GatewayFilterChain chain)` → `Mono<Void>`
+**Логика:** Проверить состояние circuit breaker → если open → вернуть 503 → иначе продолжить.
+
+> **Задание:** Создать gateway filters для auth, rate limiting и circuit breaker.
 
 ---
 

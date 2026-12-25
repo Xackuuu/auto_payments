@@ -177,49 +177,77 @@ void shouldBeCommutative(@ForAll("numbers") int a, @ForAll("numbers") int b) {
 </dependency>
 ```
 
-### 3.3. Generators
+### 3.3. Generators — jqwik
 
-```java
-@Provide
-IntGenerator positiveIntegers() {
-    return IntGenerator.integers().greaterThan(0);
-}
+**Таз на генераторы для property-based testing:**
 
-@Provide
-Arbitrary<BigDecimal> positiveAmounts() {
-    return Arbitrary.of(() -> new BigDecimal(new Random().nextInt(10000) + 1)
-        .divide(BigDecimal.valueOf(100)));
-}
+**Класс:** `Generators`
+**Пакет:** `com.auto_payments.test.property`
 
-@Provide
-Arbitrary<String> nonEmptyStrings() {
-    return Arbitraries.strings().alpha().minLength(1).maxLength(100);
-}
-```
+**Метод 1:** `positiveIntegers()` → `IntGenerator`
+**Аннотация:** `@Provide`
+**Возвращает:** `IntGenerator.integers().greaterThan(0)`
 
-### 3.4. Property Examples
+**Метод 2:** `positiveAmounts()` → `Arbitrary<BigDecimal>`
+**Аннотация:** `@Provide`
+**Возвращает:** `Arbitrary` с положительными `BigDecimal` значениями (от 0.01 до 100.00)
 
-```java
-@Property(tries = 100)
-void shouldNotDecreaseWhenAddingPositive(@ForAll("positiveAmounts") BigDecimal a,
-                                          @ForAll("positiveAmounts") BigDecimal b) {
-    BigDecimal sum = a.add(b);
-    assertThat(sum.compareTo(a)).isGreaterThanOrEqualTo(0);
-    assertThat(sum.compareTo(b)).isGreaterThanOrEqualTo(0);
-}
+**Метод 3:** `nonEmptyStrings()` → `Arbitrary<String>`
+**Аннотация:** `@Provide`
+**Возвращает:** `Arbitraries.strings().alpha().minLength(1).maxLength(100)`
 
-@Property
-void stringConcatShouldContainOriginal(@ForAll String s) {
-    String result = s + "suffix";
-    assertThat(result).contains(s);
-}
+**Метод 4:** `validPaymentIds()` → `Arbitrary<String>`
+**Аннотация:** `@Provide`
+**Возвращает:** `Arbitrary` с валидными UUID строками
 
-@Property
-void listSizeShouldBeConsistent(@ForAll List<Integer> list) {
-    assertThat(list.size()).isGreaterThanOrEqualTo(0);
-    assertThat(list).hasSize(list.size());
-}
-```
+> **Задание:** Создать класс с `@Provide` генераторами для jqwik property-тестов.
+
+---
+
+### 3.4. Property Examples — jqwik
+
+**Таз на property-тесты:**
+
+**Класс:** `AutoPaymentPropertyTest`
+**Пакет:** `com.auto_payments.test.property`
+
+**Метод 1:** `shouldNotDecreaseWhenAddingPositive(BigDecimal a, BigDecimal b)` → `void`
+**Аннотации:** `@Property(tries = 100)`, `@ForAll("positiveAmounts") BigDecimal a`, `@ForAll("positiveAmounts") BigDecimal b`
+**Логика:** `a.add(b).compareTo(a) >= 0` и `a.add(b).compareTo(b) >= 0`
+
+**Метод 2:** `stringConcatShouldContainOriginal(String s)` → `void`
+**Аннотации:** `@Property`, `@ForAll String s`
+**Логика:** `(s + "suffix").contains(s)`
+
+**Метод 3:** `listSizeShouldBeConsistent(List<Integer> list)` → `void`
+**Аннотации:** `@Property`, `@ForAll List<Integer> list`
+**Логика:** `list.size() >= 0` и `list.size() == list.size()`
+
+> **Задание:** Создать property-тесты с `@Property` и `@ForAll`.
+
+---
+
+### 3.5. Shrinking
+
+**jqwik автоматически находит минимальный контрпример при провале теста.**
+
+> **Задание:** Понимать что jqwik делает shrinking автоматически — не нужно настраивать.
+
+---
+
+### 3.6. Generators для AutoPayment
+
+**Таз на `Generators`:**
+
+**Метод:** `validAutoPayments()` → `Arbitrary<AutoPayment>`
+**Аннотация:** `@Provide`
+**Возвращает:** `Arbitrary` с валидными `AutoPayment` объектами
+
+**Метод:** `validAutoPaymentRequests()` → `Arbitrary<AutoPaymentCreateRequest>`
+**Аннотация:** `@Provide`
+**Возвращает:** `Arbitrary` с валидными DTO
+
+> **Задание:** Создать генераторы для сущностей проекта.
 
 ### 3.5. Shrinking
 
@@ -294,32 +322,51 @@ FAIL: Property test failed
 | `Invalid JSON`           | Неверный формат ответа                        |
 | `Database error`         | Ошибка выполнения SQL                         |
 
-### 5.2. Fault Injection в тестах
+### 5.2. Fault Injection — Тесты
 
-```java
-@Test
-void shouldHandleDatabaseTimeout() {
-    // Inject timeout fault
-    given(repository.save(any()))
-        .willThrow(new TimeoutException("Database timeout"));
+**Таз на тесты с fault injection:**
 
-    // Act
-    assertThatThrownBy(() -> service.create(request))
-        .isInstanceOf(RuntimeException.class)
-        .hasMessageContaining("Database timeout");
-}
+**Класс:** `FaultInjectionTest`
+**Пакет:** `com.auto_payments.test.chaos`
 
-@Test
-void shouldHandleServiceUnavailable() {
-    // Inject 503 fault
-    given(restTemplate.postForEntity(anyString(), any(), eq(AutoPaymentResponse.class)))
-        .willThrow(new RestClientException("Service unavailable"));
+**Метод 1:** `shouldHandleDatabaseTimeout()` → `void`
+**Логика:**
+1. Мокировать `repository.save(any())` → `willThrow(TimeoutException)`
+2. Вызвать `service.create(request)`
+3. Проверить: бросается `RuntimeException` с сообщением "Database timeout"
 
-    // Act
-    assertThatThrownBy(() -> service.callExternalService())
-        .isInstanceOf(RestClientException.class);
-}
-```
+**Метод 2:** `shouldHandleServiceUnavailable()` → `void`
+**Логика:**
+1. Мокировать `restTemplate.postForEntity(...)` → `willThrow(RestClientException)`
+2. Вызвать `service.callExternalService()`
+3. Проверить: бросается `RestClientException`
+
+> **Задание:** Создать тесты с mock-ированием таймаутов и ошибок внешних сервисов.
+
+---
+
+### 5.3. ChaosController
+
+**Таз на `ChaosController`:**
+
+**Класс:** `ChaosController`
+**Пакет:** `com.auto_payments.controller`
+**Mapping:** `@RequestMapping("/api/v1/chaos")`
+
+**Метод:** `injectFault(ChaosFaultRequest request)` → `ResponseEntity<String>`
+**HTTP:** `POST /api/v1/chaos/inject`
+**Принимает:** `ChaosFaultRequest` (тип сбоя, параметры)
+**Возвращает:** `ResponseEntity<String>`
+
+**DTO `ChaosFaultRequest`:**
+
+| Поле | Тип | Nullable | Описание |
+|------|-----|----------|----------|
+| `type` | `String` | Нет | Тип сбоя (LATENCY, ERROR, KILL) |
+| `duration` | `Long` | Да | Длительность в мс |
+| `percentage` | `Integer` | Да | Процент влияния |
+
+> **Задание:** Создать chaos-контроллер для управления fault injection.
 
 ---
 
@@ -402,59 +449,78 @@ class AutoPaymentServiceIntegrationTest { ... }
 </plugin>
 ```
 
-### 8.2. Benchmark Examples
+### 8.2. JMH Benchmark — ТЗ
 
-```java
-@BenchmarkMode(Mode.Throughput)
-@OutputTimeUnit(TimeUnit.MILLISECONDS)
-@Warmup(iterations = 3, time = 5)
-@Measurement(iterations = 5, time = 10)
-@Fork(1)
-public class AutoPaymentBenchmark {
+**Таз на `AutoPaymentBenchmark`:**
 
-    @Benchmark
-    public void testCreateAutoPayment(BenchmarkState state) {
-        state.service.create(state.request);
-    }
+**Класс:** `AutoPaymentBenchmark`
+**Пакет:** `com.auto_payments.test.benchmark`
 
-    @Benchmark
-    public void testFindById(BenchmarkState state) {
-        state.service.findById(state.paymentId);
-    }
+**Аннотации класса:**
 
-    @Benchmark
-    public void testSerializeToJson(BenchmarkState state) {
-        state.jsonSerializer.serialize(state.payment);
-    }
+| Аннотация | Значение |
+|-----------|----------|
+| `@BenchmarkMode` | `Mode.Throughput` |
+| `@OutputTimeUnit` | `TimeUnit.MILLISECONDS` |
+| `@Warmup` | `iterations = 3, time = 5` |
+| `@Measurement` | `iterations = 5, time = 10` |
+| `@Fork` | `1` |
 
-    @State(Scope.Thread)
-    public static class BenchmarkState {
-        private AutoPaymentService service;
-        private AutoPaymentCreateRequest request;
-        private String paymentId;
-        private AutoPayment payment;
-        private JsonSerializer jsonSerializer;
+**Методы (каждый — `@Benchmark`):**
 
-        @Setup
-        public void setup() {
-            service = new AutoPaymentService();
-            request = new AutoPaymentCreateRequest();
-            request.setName("Оплата подписки");
-            request.setAmount(new BigDecimal("299.99"));
-            request.setCurrency("RUB");
-            request.setPeriod("MONTH");
-            request.setDayOfMonth(15);
-            request.setHourOfDay(10);
-            paymentId = "550e8400-e29b-41d4-a716-446655440000";
-            payment = new AutoPayment();
-            payment.setId(paymentId);
-            payment.setName("Оплата подписки");
-            payment.setAmount(new BigDecimal("299.99"));
-            jsonSerializer = new JsonSerializer();
-        }
-    }
-}
+| Метод | Описание |
+|-------|----------|
+| `testCreateAutoPayment(BenchmarkState state)` | Бенчмарк создания автоплатежа |
+| `testFindById(BenchmarkState state)` | Бенчмарк поиска по ID |
+| `testSerializeToJson(BenchmarkState state)` | Бенчмарк сериализации в JSON |
+
+**Вложенный класс `BenchmarkState` (аннотация `@State(Scope.Thread)`):**
+
+| Поле | Тип | Описание |
+|------|-----|----------|
+| `service` | `AutoPaymentService` | Сервис |
+| `request` | `AutoPaymentCreateRequest` | DTO для создания |
+| `paymentId` | `String` | UUID платежа |
+| `payment` | `AutoPayment` | Сущность платежа |
+| `jsonSerializer` | `JsonSerializer` | Сериализатор |
+
+**Метод `setup()` (аннотация `@Setup`):**
+- Инициализировать все поля BenchmarkState
+- Создать валидный `AutoPaymentCreateRequest`
+- Создать валидный `AutoPayment`
+
+> **Задание:** Создать JMH benchmark с `@BenchmarkMode(Throughput)`, `@Warmup`, `@Measurement`, `@Fork`.
+
+---
+
+### 8.3. JMH Plugin
+
+**Конфигурация в `pom.xml`:**
+
+```xml
+<plugin>
+    <groupId>org.openjdk.jmh</groupId>
+    <artifactId>jmh-maven-plugin</artifactId>
+    <version>1.37</version>
+</plugin>
 ```
+
+> **Задание:** Добавить JMH плагин в `pom.xml`.
+
+---
+
+### 8.4. MutationTestSuite
+
+**Таз на `MutationTestSuite`:**
+
+**Класс:** `MutationTestSuite`
+**Пакет:** `com.auto_payments.test.mutation`
+
+**Метод:** `runPitMutationTest()` → `void`
+**Аннотация:** `@Test`
+**Логика:** Запустить PIT mutation testing через `org.pitest`.
+
+> **Задание:** Создать тестовый класс для запуска PIT mutation testing.
 
 ---
 

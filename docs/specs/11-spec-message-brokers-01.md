@@ -102,77 +102,64 @@ Producer → Exchange → Queue → Consumer
 | `binding`          | `auto-payments.executed` → queue  | `payment.executed` | — | — |
 | `binding`          | `auto-payments.#` → DLQ           | `payment.#` | — | — |
 
-### 3.2. Configuration
+---
 
-```java
-@Configuration
-public class RabbitMQConfig {
-    public static final String EXCHANGE_NAME = "auto-payments";
-    public static final String QUEUE_CREATED = "auto-payments.created";
-    public static final String QUEUE_DELETED = "auto-payments.deleted";
-    public static final String QUEUE_STATUS_CHANGED = "auto-payments.status-changed";
-    public static final String QUEUE_EXECUTED = "auto-payments.executed";
-    public static final String QUEUE_DLQ = "auto-payments.dlq";
+### 3.2. RabbitMQ Configuration
 
-    @Bean
-    public TopicExchange exchange() {
-        return new TopicExchange(EXCHANGE_NAME, true, false);
-    }
+**Таз на `RabbitMQConfig`:**
 
-    @Bean
-    public Queue queueCreated() {
-        return QueueBuilder.durable(QUEUE_CREATED)
-            .withArgument("x-dead-letter-exchange", EXCHANGE_NAME)
-            .withArgument("x-dead-letter-routing-key", "payment.failed")
-            .build();
-    }
+**Класс:** `RabbitMQConfig`
+**Пакет:** `com.auto_payments.config`
+**Аннотации:** `@Configuration`
 
-    @Bean
-    public Queue queueDeleted() {
-        return QueueBuilder.durable(QUEUE_DELETED).build();
-    }
+**Статические константы:**
 
-    @Bean
-    public Queue queueStatusChanged() {
-        return QueueBuilder.durable(QUEUE_STATUS_CHANGED).build();
-    }
+| Константа | Значение |
+|-----------|----------|
+| `EXCHANGE_NAME` | `"auto-payments"` |
+| `QUEUE_CREATED` | `"auto-payments.created"` |
+| `QUEUE_DELETED` | `"auto-payments.deleted"` |
+| `QUEUE_STATUS_CHANGED` | `"auto-payments.status-changed"` |
+| `QUEUE_EXECUTED` | `"auto-payments.executed"` |
+| `QUEUE_DLQ` | `"auto-payments.dlq"` |
 
-    @Bean
-    public Queue queueExecuted() {
-        return QueueBuilder.durable(QUEUE_EXECUTED).build();
-    }
+**Методы (возвращают Spring AMQP beans):**
 
-    @Bean
-    public Queue queueDlq() {
-        return QueueBuilder.durable(QUEUE_DLQ).build();
-    }
+| Метод | Возвращает | Описание |
+|-------|-----------|----------|
+| `exchange()` | `TopicExchange` | Exchange `auto-payments`, durable=true |
+| `queueCreated()` | `Queue` | Durable queue с DLX на `payment.failed` |
+| `queueDeleted()` | `Queue` | Durable queue |
+| `queueStatusChanged()` | `Queue` | Durable queue |
+| `queueExecuted()` | `Queue` | Durable queue |
+| `queueDlq()` | `Queue` | Durable DLQ |
+| `bindingCreated()` | `Binding` | Queue created → exchange, routing key `payment.created` |
+| `bindingDeleted()` | `Binding` | Queue deleted → exchange, routing key `payment.deleted` |
+| `bindingStatusChanged()` | `Binding` | Queue status-changed → exchange, routing key `payment.status.#` |
+| `bindingExecuted()` | `Binding` | Queue executed → exchange, routing key `payment.executed` |
+| `bindingDlq()` | `Binding` | DLQ → exchange, routing key `payment.#` |
 
-    @Bean
-    public Binding bindingCreated() {
-        return BindingBuilder.bind(queueCreated()).to(exchange()).with("payment.created");
-    }
+> **Задание:** Создать `RabbitMQConfig` с 1 Exchange, 5 Queue, 5 Binding beans.
 
-    @Bean
-    public Binding bindingDeleted() {
-        return BindingBuilder.bind(queueDeleted()).to(exchange()).with("payment.deleted");
-    }
+---
 
-    @Bean
-    public Binding bindingStatusChanged() {
-        return BindingBuilder.bind(queueStatusChanged()).to(exchange()).with("payment.status.#");
-    }
+### 3.3. RabbitMQConfirmConfig
 
-    @Bean
-    public Binding bindingExecuted() {
-        return BindingBuilder.bind(queueExecuted()).to(exchange()).with("payment.executed");
-    }
+**Таз на `RabbitMQConfirmConfig`:**
 
-    @Bean
-    public Binding bindingDlq() {
-        return BindingBuilder.bind(queueDlq()).to(exchange()).with("payment.#");
-    }
-}
-```
+**Класс:** `RabbitMQConfirmConfig`
+**Пакет:** `com.auto_payments.config`
+**Аннотации:** `@Configuration`
+
+**Метод:** `rabbitTemplate(ConnectionFactory connectionFactory)` → `RabbitTemplate`
+**Принимает:** `ConnectionFactory`
+**Возвращает:** `RabbitTemplate`
+**Логика:** Настроить confirm и return callbacks:
+- `setConfirmCallback` — логирование при nack
+- `setMandatory(true)`
+- `setReturnCallback` — логирование при returned message
+
+> **Задание:** Создать `RabbitTemplate` с confirm/return callbacks.
 
 ---
 
@@ -225,59 +212,57 @@ public class RabbitMQConfig {
 
 ### 5.1. AutoPaymentEventPublisher
 
-```java
-@Service
-public class AutoPaymentEventPublisher {
-    private final AmqpTemplate amqpTemplate;
+**Таз на `AutoPaymentEventPublisher`:**
 
-    public void publishAutoPaymentCreated(AutoPaymentEvent event) {
-        amqpTemplate.convertAndSend(
-            RabbitMQConfig.EXCHANGE_NAME,
-            "payment.created",
-            event
-        );
-    }
+**Класс:** `AutoPaymentEventPublisher`
+**Пакет:** `com.auto_payments.messaging`
+**Аннотация:** `@Service`
+**Зависимости:** `RabbitTemplate` (или `AmqpTemplate`)
 
-    public void publishAutoPaymentStatusChanged(AutoPaymentEvent event) {
-        amqpTemplate.convertAndSend(
-            RabbitMQConfig.EXCHANGE_NAME,
-            "payment.status.changed",
-            event
-        );
-    }
+**Метод:** `publishAutoPaymentCreated(AutoPaymentEvent event)` → `void`
+**Принимает:** `AutoPaymentEvent`
+**Логика:** `amqpTemplate.convertAndSend(EXCHANGE_NAME, "payment.created", event)`
 
-    public void publishAutoPaymentExecuted(AutoPaymentEvent event) {
-        amqpTemplate.convertAndSend(
-            RabbitMQConfig.EXCHANGE_NAME,
-            "payment.executed",
-            event
-        );
-    }
-}
-```
+**Метод:** `publishAutoPaymentDeleted(AutoPaymentEvent event)` → `void`
+**Принимает:** `AutoPaymentEvent`
+**Логика:** `amqpTemplate.convertAndSend(EXCHANGE_NAME, "payment.deleted", event)`
+
+**Метод:** `publishAutoPaymentStatusChanged(AutoPaymentEvent event)` → `void`
+**Принимает:** `AutoPaymentEvent`
+**Логика:** `amqpTemplate.convertAndSend(EXCHANGE_NAME, "payment.status.changed", event)`
+
+**Метод:** `publishAutoPaymentExecuted(AutoPaymentEvent event)` → `void`
+**Принимает:** `AutoPaymentEvent`
+**Логика:** `amqpTemplate.convertAndSend(EXCHANGE_NAME, "payment.executed", event)`
+
+> **Задание:** Создать `AutoPaymentEventPublisher` с 4 методами publish.
+
+---
 
 ### 5.2. Publisher Confirms
 
-```java
-@Configuration
-public class RabbitMQConfirmConfig {
-    @Bean
-    public RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory) {
-        RabbitTemplate template = new RabbitTemplate(connectionFactory);
-        template.setConfirmCallback((correlation, ack, reason) -> {
-            if (!ack) {
-                log.error("Message not acknowledged: {}", reason);
-            }
-        });
-        template.setMandatory(true);
-        template.setReturnCallback((message, replyCode, replyText, exchange, routingKey) -> {
-            log.error("Message returned: replyCode={}, exchange={}, routingKey={}",
-                replyCode, exchange, routingKey);
-        });
-        return template;
-    }
-}
-```
+**Таз на `RabbitMQConfirmConfig`:**
+
+**Класс:** `RabbitMQConfirmConfig`
+**Пакет:** `com.auto_payments.config`
+**Аннотации:** `@Configuration`
+
+**Метод:** `rabbitTemplate(ConnectionFactory connectionFactory)` → `RabbitTemplate`
+**Принимает:** `ConnectionFactory`
+**Возвращает:** `RabbitTemplate` с настроенными callbacks
+
+**Callbacks:**
+
+| Callback | Логика |
+|----------|--------|
+| `confirmCallback` | При nack — логировать ошибку |
+| `returnCallback` | При returned message — логировать replyCode, exchange, routingKey |
+
+**Параметры:** `setConfirmCallback()`, `setMandatory(true)`, `setReturnCallback()`
+
+> **Задание:** Создать `RabbitTemplate` с confirm и return callbacks.
+
+---
 
 ### 5.3. Message Persistence
 
@@ -286,6 +271,8 @@ public class RabbitMQConfirmConfig {
 | `exchange.durable` | true            | Exchange survives broker restart              |
 | `queue.durable`    | true            | Queue survives broker restart                 |
 | `message.persistent` | true          | Message survives broker restart               |
+
+> **Задание:** Все exchange, queue, binding настроить как durable.
 
 ---
 
@@ -296,63 +283,139 @@ public class RabbitMQConfirmConfig {
 
 ## 6. Consumer (@RabbitListener)
 
-### 6.1. AutoPaymentEventListener
+### 6.1. @RabbitListener — Consumer
 
-```java
-@Service
-@RabbitListener(queues = RabbitMQConfig.QUEUE_CREATED)
-public class AutoPaymentEventListener {
+**Таз на `AutoPaymentEventListener`:**
 
-    @RabbitListener(queues = RabbitMQConfig.QUEUE_STATUS_CHANGED)
-    public void handleStatusChanged(AutoPaymentEvent event) {
-        log.info("Received status change event: {}", event.getEventType());
-        // process
-    }
+**Класс:** `AutoPaymentEventListener`
+**Пакет:** `com.auto_payments.messaging`
+**Аннотация:** `@Service`
 
-    @RabbitListener(queues = RabbitMQConfig.QUEUE_EXECUTED)
-    public void handleExecuted(AutoPaymentEvent event) {
-        log.info("Received execution event: {}", event.getEventType());
-        // update operation status
-    }
+**Метод 1:** `handleCreated(AutoPaymentEvent event)` → `void`
+**Аннотация:** `@RabbitListener(queues = RabbitMQConfig.QUEUE_CREATED)`
+**Принимает:** `AutoPaymentEvent`
+**Логика:** Обработать событие создания автоплатежа.
 
-    @RabbitListener(queues = RabbitMQConfig.QUEUE_DLQ)
-    public void handleDeadLetter(AutoPaymentEvent event) {
-        log.error("Received dead letter event: {}", event.getEventType());
-        // manual review / reprocess
-    }
-}
-```
+**Метод 2:** `handleStatusChanged(AutoPaymentEvent event)` → `void`
+**Аннотация:** `@RabbitListener(queues = RabbitMQConfig.QUEUE_STATUS_CHANGED)`
+**Принимает:** `AutoPaymentEvent`
+**Логика:** Обновить статус автоплатежа.
 
-### 6.2. Acknowledgment
+**Метод 3:** `handleExecuted(AutoPaymentEvent event)` → `void`
+**Аннотация:** `@RabbitListener(queues = RabbitMQConfig.QUEUE_EXECUTED)`
+**Принимает:** `AutoPaymentEvent`
+**Логика:** Обновить статус операции.
 
-```java
-@RabbitListener(queues = RabbitMQConfig.QUEUE_EXECUTED, ackMode = "MANUAL")
-public void handleExecuted(AutoPaymentEvent event, Channel channel, @Header(AmqpHeaders.DELIVERY_TAG) long tag) {
-    try {
-        processEvent(event);
-        channel.basicAck(tag, false);
-    } catch (Exception e) {
-        channel.basicNack(tag, false, true); // requeue
-    }
-}
-```
+**Метод 4:** `handleDeadLetter(AutoPaymentEvent event)` → `void`
+**Аннотация:** `@RabbitListener(queues = RabbitMQConfig.QUEUE_DLQ)`
+**Принимает:** `AutoPaymentEvent`
+**Логика:** Логировать + создать задачу на ручной обзор.
+
+---
+
+### 6.2. Manual Acknowledgment
+
+**Таз на метод с manual ack:**
+
+**Метод:** `handleExecutedWithAck(AutoPaymentEvent event, Channel channel, @Header(AmqpHeaders.DELIVERY_TAG) long tag)` → `void`
+**Аннотация:** `@RabbitListener(queues = RabbitMQConfig.QUEUE_EXECUTED, ackMode = "MANUAL")`
+**Логика:**
+1. `try { processEvent(event); channel.basicAck(tag, false); }`
+2. `catch { channel.basicNack(tag, false, true); }` // requeue
+
+> **Задание:** Создать listener с manual acknowledgment.
+
+---
 
 ### 6.3. Consumer Prefetch
 
-```yaml
-spring:
-  rabbitmq:
-    listener:
-      simple:
-        prefetch: 10          # Max 10 messages per consumer
-        acknowledge-mode: manual
-        retry:
-          enabled: true
-          max-attempts: 3
-          initial-interval: 1000ms
-          multiplier: 2.0
-          max-interval: 10000ms
-```
+**Свойства в `application.yml`:**
+
+| Свойство | Значение | Описание |
+|----------|----------|----------|
+| `spring.rabbitmq.listener.simple.prefetch` | 10 | Максимум 10 сообщений на consumer |
+| `spring.rabbitmq.listener.simple.acknowledge-mode` | `manual` | Ручное подтверждение |
+| `spring.rabbitmq.listener.simple.retry.enabled` | `true` | Retry включён |
+| `spring.rabbitmq.listener.simple.retry.max-attempts` | 3 | Максимум попыток |
+| `spring.rabbitmq.listener.simple.retry.initial-interval` | 1000ms | Начальная задержка |
+| `spring.rabbitmq.listener.simple.retry.multiplier` | 2.0 | Множитель |
+| `spring.rabbitmq.listener.simple.retry.max-interval` | 10000ms | Макс. задержка |
+
+> **Задание:** Настроить prefetch и retry в `application.yml`.
+
+---
+
+### 6.4. DeadLetterHandler
+
+**Таз на `DeadLetterHandler`:**
+
+**Класс:** `DeadLetterHandler`
+**Пакет:** `com.auto_payments.messaging`
+**Аннотация:** `@Service`
+
+**Метод:** `handleDeadLetter(AutoPaymentEvent event)` → `void`
+**Принимает:** `AutoPaymentEvent`
+**Логика:** Логировать событие → создать задачу на ручной обзор → отправить уведомление администратору.
+
+> **Задание:** Создать обработчик DLQ.
+
+---
+
+### 6.5. OutboxEvent Entity
+
+**Таз на `OutboxEvent`:**
+
+**Класс:** `OutboxEvent`
+**Пакет:** `com.auto_payments.outbox`
+**Аннотации:** `@Entity`, `@Table(name = "outbox_events")`
+
+**Поля:**
+
+| Поле | Тип | Nullable | Описание |
+|------|-----|----------|----------|
+| `id` | `String` | Нет | UUID |
+| `eventType` | `String` | Нет | Тип события |
+| `payload` | `String` | Нет | JSON payload |
+| `routingKey` | `String` | Нет | Routing key для RabbitMQ |
+| `status` | `OutboxEventStatus` | Нет | Статус обработки |
+| `createdAt` | `LocalDateTime` | Нет | Время создания |
+| `processedAt` | `LocalDateTime` | Да | Время обработки |
+
+**Константы:** `@Enumerated(EnumType.STRING)` для `status`
+
+> **Задание:** Создать entity `OutboxEvent` с полями id, eventType, payload, routingKey, status, createdAt, processedAt.
+
+---
+
+### 6.6. OutboxEventRepository
+
+**Таз на `OutboxEventRepository`:**
+
+**Интерфейс:** `OutboxEventRepository`
+**Пакет:** `com.auto_payments.outbox`
+**Расширяет:** `JpaRepository<OutboxEvent, String>`
+
+**Метод:** `findByStatusAndCreatedAtBefore(OutboxEventStatus status, LocalDateTime before)` → `List<OutboxEvent>`
+**Принимает:** `OutboxEventStatus`, `LocalDateTime`
+**Возвращает:** `List<OutboxEvent>`
+**Логика:** Найти pending события до заданного времени для polling.
+
+> **Задание:** Создать репозиторий для outbox events.
+
+---
+
+### 6.7. OutboxPollingService
+
+**Таз на `OutboxPollingService`:**
+
+**Класс:** `OutboxPollingService`
+**Пакет:** `com.auto_payments.outbox`
+**Аннотация:** `@Service`
+
+**Метод:** `processPendingEvents()` → `void`
+**Логика:** Найти pending events → для каждого отправить в RabbitMQ → обновить статус на SENT/FAILED.
+
+> **Задание:** Создать polling-сервис для отправки outbox событий в RabbitMQ.
 
 ---
 

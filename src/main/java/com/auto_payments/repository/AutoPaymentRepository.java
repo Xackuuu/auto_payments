@@ -53,6 +53,13 @@ public interface AutoPaymentRepository extends JpaRepository<AutoPayment, UUID>,
     List<AutoPayment> findByStatusInAndPeriodIn(List<AutoPaymentStatus> statuses, List<Period> periods);
 
     @Query("""
+            select count(ap) from AutoPayment ap
+            where ap.status = 'ACTIVE'
+            """)
+    @Transactional(readOnly = true)
+    long countActive();
+
+    @Query("""
             select ap from AutoPayment ap
             where ap.status = :status
             and (:period is null or ap.period = :period)

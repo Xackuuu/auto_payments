@@ -212,39 +212,49 @@ POST /api/v1/auth/logout
 
 ### 5.1. SecurityFilterChain
 
-```java
-@Configuration
-@EnableWebSecurity
-public class SecurityConfig {
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-            .csrf(AbstractHttpConfigurer::disable)
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/v1/auth/**").permitAll()
-                .requestMatchers("/actuator/**").permitAll()
-                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-                .anyRequest().authenticated())
-            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+**Таз на SecurityConfig:**
 
-        return http.build();
-    }
-}
-```
+**Класс:** `SecurityConfig`
+**Пакет:** `com.auto_payments.config`
+**Аннотации:** `@Configuration`, `@EnableWebSecurity`
+**Метод:** `filterChain(HttpSecurity http)` → `SecurityFilterChain`
+**Принимает:** `HttpSecurity`
+**Возвращает:** `SecurityFilterChain`
+**Логика:** Настроить security:
+- Отключить CSRF
+- Включить CORS с `corsConfigurationSource()`
+- `SessionCreationPolicy.STATELESS`
+- Правила авторизации:
+  - `/api/v1/auth/**` → `permitAll()`
+  - `/actuator/**` → `permitAll()`
+  - `/api/v1/admin/**` → `hasRole("ADMIN")`
+  - Остальные → `authenticated()`
+- Добавить JWT filter перед `UsernamePasswordAuthenticationFilter`
+
+> **Задание:** Создать `SecurityConfig` с `SecurityFilterChain` bean.
+
+---
 
 ### 5.2. JWT Filter
 
-| Шаг | Действие                                      |
-|-----|-----------------------------------------------|
-| 1   | Извлечь `Authorization` header                |
-| 2   | Проверить формат `Bearer <token>`             |
-| 3   | Валидировать JWT (signature, expiration)      |
-| 4   | Извлечь claims (sub, roles)                   |
-| 5   | Создать `UsernamePasswordAuthenticationToken` |
-| 6   | Set в `SecurityContextHolder`                 |
+**Таз на `JwtFilter`:**
+
+**Класс:** `JwtFilter`
+**Пакет:** `com.auto_payments.security`
+**Наследует:** `OncePerRequestFilter`
+**Зависимости:** `JwtTokenProvider`
+
+**Метод:** `doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)` → `void`
+**Логика:**
+1. Извлечь `Authorization` header
+2. Проверить формат `Bearer <token>`
+3. Валидировать JWT через `JwtTokenProvider`
+4. Извлечь claims (sub, roles)
+5. Создать `UsernamePasswordAuthenticationToken`
+6. Set в `SecurityContextHolder`
+7. Продолжить filter chain
+
+> **Задание:** Создать `OncePerRequestFilter` для JWT валидации.
 
 ---
 
@@ -256,59 +266,74 @@ public class SecurityConfig {
 
 ### 6.1. UserDetails
 
-```java
-public class AppUserDetails implements UserDetails {
-    private final String id;
-    private final String username;
-    private final String password;
-    private final List<SimpleGrantedAuthority> roles;
+**Таз на `AppUserDetails`:**
 
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return roles;
-    }
+**Класс:** `AppUserDetails`
+**Пакет:** `com.auto_payments.security`
+**Реализует:** `UserDetails`
 
-    @Override
-    public String getPassword() { return password; }
+**Поля:**
 
-    @Override
-    public String getUsername() { return username; }
+| Поле | Тип | Nullable | Описание |
+|------|-----|----------|----------|
+| `id` | `String` | Нет | ID пользователя |
+| `username` | `String` | Нет | Логин |
+| `password` | `String` | Нет | Хеш пароля |
+| `roles` | `List<SimpleGrantedAuthority>` | Нет | Роли |
 
-    @Override
-    public boolean isAccountNonExpired() { return true; }
+**Методы UserDetails:**
 
-    @Override
-    public boolean isAccountNonLocked() { return true; }
+| Метод | Возвращает | Описание |
+|-------|-----------|----------|
+| `getAuthorities()` | `Collection<? extends GrantedAuthority>` | Роли пользователя |
+| `getPassword()` | `String` | Хеш пароля |
+| `getUsername()` | `String` | Логин |
+| `isAccountNonExpired()` | `boolean` | Всегда true |
+| `isAccountNonLocked()` | `boolean` | Всегда true |
+| `isCredentialsNonExpired()` | `boolean` | Всегда true |
+| `isEnabled()` | `boolean` | Всегда true |
 
-    @Override
-    public boolean isCredentialsNonExpired() { return true; }
+> **Задание:** Создать `AppUserDetails` с полями id, username, password, roles. Реализовать `UserDetails`.
 
-    @Override
-    public boolean isEnabled() { return true; }
-}
-```
+---
 
 ### 6.2. UserDetailsService
 
-```java
-@Service
-public class AppUserDetailsService implements UserDetailsService {
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+**Таз на `AppUserDetailsService`:**
 
-        return new AppUserDetails(
-            user.getId(),
-            user.getUsername(),
-            user.getPassword(),
-            user.getRoles().stream()
-                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.name()))
-                .toList()
-        );
-    }
-}
-```
+**Класс:** `AppUserDetailsService`
+**Пакет:** `com.auto_payments.service`
+**Аннотация:** `@Service`
+**Реализует:** `UserDetailsService`
+**Зависимости:** `UserRepository`
+
+**Метод:** `loadUserByUsername(String username)` → `UserDetails`
+**Принимает:** `String username`
+**Возвращает:** `UserDetails` (`AppUserDetails`)
+**Логика:** Найти пользователя через `userRepository.findByUsername(username)`. Если не найден → бросить `UsernameNotFoundException`. Создать `AppUserDetails` из `AppUser` с префиксом `ROLE_` для ролей.
+
+> **Задание:** Создать `UserDetailsService` с `loadUserByUsername`.
+
+---
+
+### 6.3. DTO JwtClaims
+
+**Таз на `JwtClaims`:**
+
+**Класс:** `JwtClaims`
+**Пакет:** `com.auto_payments.dto`
+**Поля:**
+
+| Поле | Тип | Описание |
+|------|-----|----------|
+| `sub` | `String` | Subject (user ID) |
+| `name` | `String` | Имя пользователя |
+| `roles` | `String[]` | Роли |
+| `iat` | `Long` | Issued at |
+| `exp` | `Long` | Expiration |
+| `jti` | `String` | JWT ID |
+
+> **Задание:** Создать DTO для JWT claims.
 
 ---
 
@@ -329,19 +354,55 @@ public class AppUserDetailsService implements UserDetailsService {
 | SCrypt       | Высокая      | Медленная | Альтернатива BCrypt         |
 | PBKDF2       | Средняя      | Средняя   | Устаревший                  |
 
-### 7.2. Настройка
+### 7.2. Настройка PasswordEncoder
 
-```java
-@Bean
-public PasswordEncoder passwordEncoder() {
-    return new BCryptPasswordEncoder(12); // strength = 12 (max)
-}
-```
+**Таз на PasswordEncoderConfig:**
 
-| Parameter    | Значение | Описание                              |
-|--------------|----------|---------------------------------------|
-| `strength`   | 12       | Log rounds (2^12 = 4096 итераций)     |
-| `secureRandom` | —      | SecureRandom instance                 |
+**Класс:** `PasswordEncoderConfig`
+**Пакет:** `com.auto_payments.security`
+**Аннотации:** `@Configuration`
+
+**Метод:** `passwordEncoder()` → `PasswordEncoder`
+**Возвращает:** `BCryptPasswordEncoder` со strength=12
+**Логика:** Создать bean `BCryptPasswordEncoder` с максимальной strength (12 = 4096 итераций).
+
+> **Задание:** Создать `@Bean PasswordEncoder` с BCrypt strength=12.
+
+---
+
+### 7.3. JwtTokenProvider
+
+**Таз на `JwtTokenProvider`:**
+
+**Класс:** `JwtTokenProvider`
+**Пакет:** `com.auto_payments.security`
+**Аннотация:** `@Component`
+
+**Метод:** `generateAccessToken(AppUser user)` → `String`
+**Принимает:** `AppUser user`
+**Возвращает:** `String` JWT token
+**Логика:** Создать JWT с claims: sub=user.id, name=user.username, roles=user.roles, iat=now, exp=now+3600, jti=UUID.
+
+**Метод:** `generateRefreshToken(AppUser user)` → `String`
+**Принимает:** `AppUser user`
+**Возвращает:** `String` refresh token
+**Логика:** Создать JWT с exp=now+86400.
+
+**Метод:** `validateToken(String token)` → `boolean`
+**Принимает:** `String token`
+**Возвращает:** `boolean`
+**Логика:** Проверить signature и expiration.
+
+**Метод:** `getClaims(String token)` → `JwtClaims`
+**Принимает:** `String token`
+**Возвращает:** `JwtClaims`
+**Логика:** Извлечь claims из валидного токена.
+
+**Метод:** `getUsernameFromToken(String token)` → `String`
+**Принимает:** `String token`
+**Возвращает:** `String` username
+
+> **Задание:** Создать `JwtTokenProvider` с методами генерации, валидации и парсинга токенов.
 
 ---
 
@@ -368,30 +429,45 @@ public PasswordEncoder passwordEncoder() {
 | `@PreAuthorize("#id == authentication.name")` | Только владелец ресурса                |
 | `@PreAuthorize("hasAuthority('PAYMENT_EXECUTE')")` | Специфическая authority               |
 
-### 8.3. Примеры
+### 8.3. @PreAuthorize на методах контроллера
 
-```java
-@RestController
-@RequestMapping("/api/v1/auto-payments")
-public class AutoPaymentController {
+**Таз на авторизацию в контроллере:**
 
-    @PostMapping
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
-    public ResponseEntity<AutoPaymentResponse> create(...) { ... }
+**Класс:** `AutoPaymentController`
+**Mapping:** `@RequestMapping("/api/v1/auto-payments")`
+**Аннотация класса:** `@PreAuthorize("isAuthenticated()")`
 
-    @GetMapping("/{id}")
-    @PreAuthorize("#id == authentication.name || hasRole('ADMIN')")
-    public ResponseEntity<AutoPaymentResponse> findById(@PathVariable String id) { ... }
+**Методы и их права доступа:**
 
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> delete(@PathVariable String id) { ... }
+| HTTP метод | Path | Аннотация | Описание |
+|------------|------|-----------|----------|
+| `POST` | `/api/v1/auto-payments` | `@PreAuthorize("hasAnyRole('USER', 'ADMIN')")` | Создание автоплатежа |
+| `GET` | `/api/v1/auto-payments/{id}` | `@PreAuthorize("#id == authentication.name || hasRole('ADMIN')")` | Получение по ID (только владелец или ADMIN) |
+| `GET` | `/api/v1/auto-payments` | `@PreAuthorize("hasAnyRole('USER', 'ADMIN')")` | Список автоплатежей |
+| `PUT` | `/api/v1/auto-payments/{id}` | `@PreAuthorize("#id == authentication.name || hasRole('ADMIN')")` | Обновление |
+| `DELETE` | `/api/v1/auto-payments/{id}` | `@PreAuthorize("hasRole('ADMIN')")` | Удаление (только ADMIN) |
+| `PATCH` | `/api/v1/auto-payments/{id}/status` | `@PreAuthorize("hasAnyRole('USER', 'ADMIN')")` | Изменение статуса |
 
-    @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
-    public ResponseEntity<StatusResponse> updateStatus(...) { ... }
-}
-```
+> **Задание:** Добавить `@PreAuthorize` аннотации на методы контроллера согласно таблице.
+
+---
+
+### 8.4. SecurityUtils
+
+**Таз на `SecurityUtils`:**
+
+**Класс:** `SecurityUtils`
+**Пакет:** `com.auto_payments.security`
+
+**Метод:** `getCurrentUserId()` → `Optional<String>`
+**Возвращает:** `Optional<String>` ID текущего пользователя
+**Логика:** Извлечь `Authentication` из `SecurityContextHolder`, вернуть `name`.
+
+**Метод:** `getCurrentUserRoles()` → `Set<String>`
+**Возвращает:** `Set<String>` ролей текущего пользователя
+**Логика:** Извлечь `Authentication`, маппинг `GrantedAuthority.getAuthority()`.
+
+> **Задание:** Создать утилиту для получения текущего пользователя из SecurityContext.
 
 ---
 
@@ -401,21 +477,45 @@ public class AutoPaymentController {
 
 ## 9. Security Headers
 
-### 9.1. Настройка
+### 9.1. Security Headers
 
-```java
-@Bean
-public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-    http.headers(headers -> headers
-        .contentTypeOptions(Customizer.withDefaults())      // X-Content-Type-Options: nosniff
-        .frameOptions(frame -> frame.deny())                 // X-Frame-Options: DENY
-        .xssProtection(xss -> xss.protect())                 // X-XSS-Protection: 1; mode=block
-        .cacheControl(cache -> cache.disable())              // Cache-Control: no-store
-        .referrerPolicy(ref -> ref.policy(ReferrerPolicyPolicy.SAME_ORIGIN))
-    );
-    return http.build();
-}
-```
+**Таз на настройку security headers:**
+
+**Метод:** `filterChain(HttpSecurity http)` → `SecurityFilterChain`
+**Логика:** В конфигурации `SecurityFilterChain` добавить:
+
+| Header | Значение | Метод настройки |
+|--------|----------|----------------|
+| `X-Content-Type-Options` | `nosniff` | `.headers(headers -> headers.contentTypeOptions(Customizer.withDefaults()))` |
+| `X-Frame-Options` | `DENY` | `.headers(headers -> headers.frameOptions(frame -> frame.deny()))` |
+| `X-XSS-Protection` | `1; mode=block` | `.headers(headers -> headers.xssProtection(xss -> xss.protect()))` |
+| `Cache-Control` | `no-store` | `.headers(headers -> headers.cacheControl(cache -> cache.disable()))` |
+| `Strict-Transport-Security` | `max-age=31536000` | Добавить через filter |
+| `Content-Security-Policy` | `default-src 'self'` | Добавить через filter |
+| `Referrer-Policy` | `same-origin` | `.headers(headers -> headers.referrerPolicy(ReferrerPolicyPolicy.SAME_ORIGIN))` |
+
+> **Задание:** Настроить security headers в `SecurityFilterChain`.
+
+---
+
+### 9.2. CorsConfiguration
+
+**Таз на `CorsConfig`:**
+
+**Класс:** `CorsConfig`
+**Пакет:** `com.auto_payments.config`
+
+**Метод:** `corsConfigurationSource()` → `CorsConfigurationSource`
+**Возвращает:** `UrlBasedCorsConfigurationSource`
+**Логика:** Настроить CORS:
+- `allowedOrigins`: `List.of("http://localhost:3000")`
+- `allowedMethods`: `List.of("GET", "POST", "PUT", "PATCH", "DELETE")`
+- `allowedHeaders`: `List.of("*")`
+- `allowCredentials`: `true`
+- `maxAge`: `3600L`
+- `registerCorsConfiguration("/api/**", config)`
+
+> **Задание:** Создать `CorsConfigurationSource` bean.
 
 ### 9.2. Security Headers
 

@@ -119,38 +119,93 @@ Query 3: SELECT * FROM operations WHERE auto_payment_id = ?;
 
 ### 3.2. Решение 1: @EntityGraph
 
-```java
-@EntityGraph(attributePaths = {"operations"})
-@Query("SELECT DISTINCT ap FROM AutoPayment ap WHERE ap.status = :status")
-List<AutoPayment> findByStatusWithOperations(@Param("status") AutoPaymentStatus status);
-```
+**ТЗ на метод репозитория:**
 
-**Результат:** Один запрос с LEFT JOIN.
+**Интерфейс:** `AutoPaymentRepository` (расширяет `JpaRepository<AutoPayment, String>`)
+**Метод:** `findByStatusWithOperations(AutoPaymentStatus status)` → `List<AutoPayment>`
+**Принимает:** `AutoPaymentStatus status`
+**Возвращает:** `List<AutoPayment>` с загруженными операциями
+**Аннотации:** `@EntityGraph(attributePaths = {"operations"})`, `@Query("SELECT DISTINCT ap FROM AutoPayment ap WHERE ap.status = :status")`
+**Логика:** Загружает автоплатежи с операциями в одном запросе (LEFT JOIN). Предотвращает N+1.
+
+> **Задание:** Добавить метод в `AutoPaymentRepository` с `@EntityGraph` и `@Query`.
+
+---
 
 ### 3.3. Решение 2: @NamedQuery + JOIN FETCH
 
-```java
-@Entity
-@NamedQueries({
-    @NamedQuery(
-        name = "AutoPayment.findByStatusWithOperations",
-        query = "SELECT DISTINCT ap FROM AutoPayment ap " +
-                "LEFT JOIN FETCH ap.operations " +
-                "WHERE ap.status = :status"
-    )
-})
-public class AutoPayment { ... }
-```
+**ТЗ на NamedQuery в Entity:**
+
+**Класс:** `AutoPayment`
+**Аннотация:** `@NamedQuery` в составе `@NamedQueries`
+**Поле:** `name = "AutoPayment.findByStatusWithOperations"`
+**Query:** `SELECT DISTINCT ap FROM AutoPayment ap LEFT JOIN FETCH ap.operations WHERE ap.status = :status`
+
+> **Задание:** Добавить `@NamedQuery` в entity `AutoPayment` для загрузки с операциями.
+
+---
 
 ### 3.4. Решение 3: @BatchSize
 
-```java
-@OneToMany(mappedBy = "autoPayment", cascade = ALL, orphanRemoval = true)
-@BatchSize(size = 25)
-private List<Operation> operations;
-```
+**ТЗ на аннотацию в Entity:**
 
-**Результат:** Batch loading — N запросов заменяется на ceil(N/25) запросов.
+**Класс:** `AutoPayment`
+**Поле:** `operations` (тип `List<Operation>`, `@OneToMany`)
+**Аннотация:** `@BatchSize(size = 25)` на поле `operations`
+**Логика:** Batch loading — N запросов заменяется на ceil(N/25) запросов.
+
+> **Задание:** Добавить `@BatchSize(size = 25)` на поле `operations` в `AutoPayment`.
+
+---
+
+### 3.5. DTO фильтров
+
+**ТЗ на `AutoPaymentFilter`:**
+
+**Класс:** `AutoPaymentFilter`
+**Пакет:** `com.auto_payments.specification`
+**Поля:**
+
+| Поле | Тип | Nullable | Описание |
+|------|-----|----------|----------|
+| `status` | `AutoPaymentStatus` | Да | Фильтр по статусу |
+| `period` | `Period` | Да | Фильтр по периодичности |
+| `amountMin` | `BigDecimal` | Да | Минимальная сумма |
+| `amountMax` | `BigDecimal` | Да | Максимальная сумма |
+| `name` | `String` | Да | Поиск по названию |
+| `nextExecutionBefore` | `LocalDateTime` | Да | До какого времени следующее выполнение |
+
+> **Задание:** Создать DTO-класс для передачи параметров фильтрации.
+
+---
+
+### 3.6. Native Query Provider
+
+**ТЗ на `NativeQueryProvider`:**
+
+**Класс:** `NativeQueryProvider`
+**Пакет:** `com.auto_payments.query`
+**Метод:** `findActivePaymentsByPeriod(String period, int page, int size)` → `Page<AutoPayment>`
+**Принимает:** `String period`, `int page`, `int size`
+**Возвращает:** `Page<AutoPayment>`
+**Логика:** Выполняет native SQL запрос с пагинацией для поиска активных платежей по периоду.
+
+> **Задание:** Создать провайдер для native SQL запросов с `@Query(nativeQuery = true)`.
+
+---
+
+### 3.7. Query Optimizer
+
+**ТЗ на `QueryOptimizer`:**
+
+**Класс:** `QueryOptimizer`
+**Пакет:** `com.auto_payments.query`
+**Метод:** `optimizeQuery(String jpql)` → `String`
+**Принимает:** `String jpql` (исходный JPQL запрос)
+**Возвращает:** `String` (оптимизированный JPQL запрос)
+**Логика:** Добавляет `JOIN FETCH` для предотвращения N+1, добавляет `DISTINCT` при необходимости.
+
+> **Задание:** Создать утилиту для оптимизации JPQL запросов.
 
 ---
 
@@ -167,12 +222,22 @@ private List<Operation> operations;
 | `FETCH`            | Загружает связанные объекты (как JOIN FETCH)  |
 | `SELECT`           | Определяет подзапросы для загрузки             |
 
-### 4.2. Использование
+### 4.2. Использование EntityGraph
 
-```java
-@EntityGraph(type = EntityGraphType.FETCH, attributePaths = {"operations"})
-Page<AutoPayment> findByStatus(AutoPaymentStatus status, Pageable pageable);
-```
+**ТЗ на методы репозитория с EntityGraph:**
+
+**Интерфейс:** `AutoPaymentRepository`
+**Метод 1:** `findByStatus(AutoPaymentStatus status, Pageable pageable)` → `Page<AutoPayment>`
+**Аннотация:** `@EntityGraph(type = FETCH, attributePaths = {"operations"})`
+**Логика:** Загружает автоплатежи с операциями с пагинацией.
+
+**Метод 2:** `findByIdWithOperations(String id)` → `Optional<AutoPayment>`
+**Аннотация:** `@EntityGraph(type = FETCH, attributePaths = {"operations"})`
+**Логика:** Загружает один автоплатёж с операциями по ID.
+
+> **Задание:** Добавить методы с `@EntityGraph` в репозиторий.
+
+---
 
 ### 4.3. AttributePath
 
@@ -192,34 +257,39 @@ Page<AutoPayment> findByStatus(AutoPaymentStatus status, Pageable pageable);
 
 ### 5.1. LEFT JOIN FETCH
 
-```java
-@Query("SELECT DISTINCT ap FROM AutoPayment ap " +
-       "LEFT JOIN FETCH ap.operations " +
-       "WHERE ap.status = :status " +
-       "ORDER BY ap.createdAt DESC")
-List<AutoPayment> findByStatusWithOperations(@Param("status") AutoPaymentStatus status);
-```
+**ТЗ на метод репозитория:**
 
-**SQL:**
-```sql
-SELECT DISTINCT ap.*, op.*
-FROM auto_payments ap
-LEFT JOIN operations op ON ap.id = op.auto_payment_id
-WHERE ap.status = ?
-ORDER BY ap.created_at DESC;
-```
+**Метод:** `findByStatusWithOperations(AutoPaymentStatus status)` → `List<AutoPayment>`
+**Принимает:** `AutoPaymentStatus status`
+**Возвращает:** `List<AutoPayment>` с загруженными операциями
+**Аннотация:** `@Query("SELECT DISTINCT ap FROM AutoPayment ap LEFT JOIN FETCH ap.operations WHERE ap.status = :status ORDER BY ap.createdAt DESC")`
+**Логика:** JPQL запрос с LEFT JOIN FETCH для загрузки автоплатежей и операций одним запросом.
+
+---
 
 ### 5.2. Multiple JOIN FETCH
 
-```java
-@Query("SELECT DISTINCT ap FROM AutoPayment ap " +
-       "LEFT JOIN FETCH ap.operations op " +
-       "WHERE ap.status = :status " +
-       "AND op.status = :opStatus")
-List<AutoPayment> findByStatusAndOperationStatus(
-    @Param("status") AutoPaymentStatus status,
-    @Param("opStatus") OperationStatus opStatus);
-```
+**ТЗ на метод репозитория:**
+
+**Метод:** `findByStatusAndOperationStatus(AutoPaymentStatus status, OperationStatus opStatus)` → `List<AutoPayment>`
+**Принимает:** `AutoPaymentStatus status`, `OperationStatus opStatus`
+**Возвращает:** `List<AutoPayment>` с операциями заданного статуса
+**Аннотация:** `@Query("SELECT DISTINCT ap FROM AutoPayment ap LEFT JOIN FETCH ap.operations op WHERE ap.status = :status AND op.status = :opStatus")`
+
+> **Задание:** Создать методы репозитория с JOIN FETCH для различных комбинаций фильтров.
+
+---
+
+### 5.3. EntityGraphConfig
+
+**ТЗ на `EntityGraphConfig`:**
+
+**Класс:** `EntityGraphConfig`
+**Пакет:** `com.auto_payments.entitygraph`
+**Аннотации:** `@Configuration`
+**Логика:** Конфигурация EntityGraph для всех репозиториев (опционально, по умолчанию EntityGraph работает без доп. конфигурации).
+
+> **Задание:** Создать конфигурационный класс (если требуется глобальная настройка EntityGraph).
 
 ---
 
@@ -322,34 +392,45 @@ Controller → Service → Repository (JpaRepository) → RepositoryCustom (Spec
 
 ### 8.2. Repository Custom
 
-```java
-public interface AutoPaymentRepositoryCustom {
-    Page<AutoPayment> findByFilters(AutoPaymentFilter filter, Pageable pageable);
-}
+**ТЗ на Custom Repository:**
 
-public class AutoPaymentRepositoryImpl implements AutoPaymentRepositoryCustom {
-    @Override
-    public Page<AutoPayment> findByFilters(AutoPaymentFilter filter, Pageable pageable) {
-        JpaQueryFactory factory = new JpaQueryFactory(entityManager);
-        QAutoPayment q = QAutoPayment.autoPayment;
+**Интерфейс:** `AutoPaymentRepositoryCustom`
+**Пакет:** `com.auto_payments.repository`
+**Метод:** `findByFilters(AutoPaymentFilter filter, Pageable pageable)` → `Page<AutoPayment>`
+**Принимает:** `AutoPaymentFilter` (DTO фильтров), `Pageable`
+**Возвращает:** `Page<AutoPayment>` с результатом фильтрации
 
-        BooleanBuilder builder = new BooleanBuilder();
-        if (filter.getStatus() != null) {
-            builder.and(q.status.eq(filter.getStatus()));
-        }
-        if (filter.getPeriod() != null) {
-            builder.and(q.period.eq(filter.getPeriod()));
-        }
+**Класс реализации:** `AutoPaymentRepositoryImpl`
+**Пакет:** `com.auto_payments.repository`
+**Реализует:** `AutoPaymentRepositoryCustom`
+**Логика:** Применяет фильтры из `AutoPaymentFilter` к запросу. Если `status != null` — фильтр по статусу. Если `period != null` — фильтр по периоду. Поддерживает пагинацию и сортировку.
 
-        return factory.selectFrom(q)
-            .where(builder)
-            .offset(pageable.getOffset())
-            .limit(pageable.getPageSize())
-            .orderBy(getOrderSpecifier(pageable))
-            .fetchResults();
-    }
-}
-```
+> **Задание:** Создать интерфейс `AutoPaymentRepositoryCustom` и реализацию `AutoPaymentRepositoryImpl`. Использовать QueryDSL (`JpaQueryFactory`, `BooleanBuilder`) или JPA `Specification`.
+
+---
+
+### 8.3. Connection Pooling Tuning
+
+**ТЗ на `DataSourceConfig`:**
+
+**Класс:** `DataSourceConfig`
+**Пакет:** `com.auto_payments.datasource`
+**Аннотации:** `@Configuration`, `@PropertySource` (или использование `application.yml`)
+**Метод:** `hikariConfig()` → `HikariConfig`
+**Возвращает:** настроенный `HikariConfig` с параметрами пула
+
+**Параметры пула:**
+
+| Параметр | Значение | Описание |
+|----------|----------|----------|
+| `maximumPoolSize` | 20 | Максимум подключений |
+| `minimumIdle` | 5 | Минимум idle подключений |
+| `idleTimeout` | 300000 мс | Таймаут idle |
+| `maxLifetime` | 1800000 мс | Максимальная жизнь подключения |
+| `connectionTimeout` | 30000 мс | Таймаут получения подключения |
+| `leakDetectionThreshold` | 60000 мс | Порог обнаружения утечек |
+
+> **Задание:** Настроить HikariCP через `application.yml` или `DataSourceConfig` bean.
 
 ---
 
@@ -362,41 +443,56 @@ public class AutoPaymentRepositoryImpl implements AutoPaymentRepositoryCustom {
 
 ### 9.1. Specification для фильтрации
 
-```java
-public class AutoPaymentSpecifications {
-    public static Specification<AutoPayment> hasStatus(AutoPaymentStatus status) {
-        return (root, query, cb) -> cb.equal(root.get("status"), status);
-    }
+**ТЗ на класс спецификаций:**
 
-    public static Specification<AutoPayment> hasPeriod(Period period) {
-        return (root, query, cb) -> cb.equal(root.get("period"), period);
-    }
+**Класс:** `AutoPaymentSpecifications`
+**Пакет:** `com.auto_payments.specification`
+**Статические методы (возвращают `Specification<AutoPayment>`):**
 
-    public static Specification<AutoPayment> hasAmountBetween(BigDecimal min, BigDecimal max) {
-        return (root, query, cb) -> cb.between(root.get("amount"), min, max);
-    }
+| Метод | Принимает | Логика |
+|-------|-----------|--------|
+| `hasStatus(AutoPaymentStatus status)` | `AutoPaymentStatus` | Фильтр по статусу: `root.get("status").equal(status)` |
+| `hasPeriod(Period period)` | `Period` | Фильтр по периодичности: `root.get("period").equal(period)` |
+| `hasAmountBetween(BigDecimal min, BigDecimal max)` | `BigDecimal min`, `BigDecimal max` | Фильтр по диапазону сумм: `root.get("amount").between(min, max)` |
+| `hasNextExecutionBefore(LocalDateTime dateTime)` | `LocalDateTime` | Фильтр по времени: `root.get("nextExecutionAt").lessThan(dateTime)` |
+| `hasNameContaining(String name)` | `String` | Поиск по названию: `root.get("name").like("%" + name + "%")` |
 
-    public static Specification<AutoPayment> hasNextExecutionBefore(LocalDateTime dateTime) {
-        return (root, query, cb) -> cb.lessThan(root.get("nextExecutionAt"), dateTime);
-    }
+> **Задание:** Создать класс со статическими методами-спецификациями для фильтрации автоплатежей.
 
-    public static Specification<AutoPayment> hasNameContaining(String name) {
-        return (root, query, cb) -> cb.like(root.get("name"), "%" + name + "%");
-    }
-}
-```
+---
 
 ### 9.2. Комбинирование Specifications
 
-```java
-Specification<AutoPayment> spec = Specification
-    .where(AutoPaymentSpecifications.hasStatus(ACTIVE))
-    .and(AutoPaymentSpecifications.hasPeriod(MONTH))
-    .and(AutoPaymentSpecifications.hasAmountBetween(BigDecimal.ZERO, new BigDecimal("1000")))
-    .and(AutoPaymentSpecifications.hasNextExecutionBefore(LocalDateTime.now().plusDays(7)));
+**ТЗ на использование спецификаций:**
 
-Page<AutoPayment> result = repository.findAll(spec, pageable);
-```
+**Метод:** `findWithCombinedSpecifications(Specification<AutoPayment> spec, Pageable pageable)` → `Page<AutoPayment>`
+**Принимает:** `Specification<AutoPayment>` (комбинированная), `Pageable`
+**Возвращает:** `Page<AutoPayment>`
+**Логика:** Комбинирует спецификации через `.where().and().and()` и вызывает `repository.findAll(spec, pageable)`.
+
+> **Задание:** В сервисе создать метод, который комбинирует спецификации и вызывает репозиторий.
+
+---
+
+### 9.3. CacheConfig
+
+**ТЗ на `CacheConfig`:**
+
+**Класс:** `CacheConfig`
+**Пакет:** `com.auto_payments.cache`
+**Аннотации:** `@Configuration`, `@EnableCaching`
+**Метод:** `hibernateCacheProperties()` → `Map<String, Object>`
+**Возвращает:** карту свойств Hibernate кэша
+
+**Свойства Hibernate кэша:**
+
+| Свойство | Значение | Описание |
+|----------|----------|----------|
+| `hibernate.cache.use_second_level_cache` | `true` | Включить L2 кэш |
+| `hibernate.cache.use_query_cache` | `true` | Включить кэш запросов |
+| `hibernate.cache.region.factory_class` | `JCacheRegionFactory` | Фабрика регионов |
+
+> **Задание:** Создать `@EnableCaching` конфигурацию и настроить свойства Hibernate кэша.
 
 ---
 
@@ -448,20 +544,48 @@ spring:
 
 ### 11.2. @Cacheable
 
-```java
-@Cacheable(value = "autoPayments", key = "#id")
-public Optional<AutoPayment> findByIdWithCache(String id) {
-    return repository.findById(id);
-}
-```
+**ТЗ на кэшируемый метод сервиса:**
+
+**Класс:** `AutoPaymentService`
+**Метод:** `findByIdWithCache(String id)` → `Optional<AutoPayment>`
+**Принимает:** `String id`
+**Возвращает:** `Optional<AutoPayment>`
+**Аннотация:** `@Cacheable(value = "autoPayments", key = "#id")`
+**Логика:** Проверяет кэш по key `id`. Если нет — вызывает `repository.findById(id)` и сохраняет в кэш.
+
+---
 
 ### 11.3. Query Cache
 
-```java
-@QueryHints(@QueryHint(name = "org.hibernate.cacheable", value = "true"))
-@Query("SELECT ap FROM AutoPayment ap WHERE ap.status = :status")
-List<AutoPayment> findByStatusCached(@Param("status") AutoPaymentStatus status);
-```
+**Таз на кэшируемый запрос репозитория:**
+
+**Интерфейс:** `AutoPaymentRepository`
+**Метод:** `findByStatusCached(AutoPaymentStatus status)` → `List<AutoPayment>`
+**Принимает:** `AutoPaymentStatus status`
+**Возвращает:** `List<AutoPayment>`
+**Аннотации:** `@QueryHints(@QueryHint(name = "org.hibernate.cacheable", value = "true"))`, `@Query("SELECT ap FROM AutoPayment ap WHERE ap.status = :status")`
+
+> **Задание:** Добавить `@Cacheable` на метод сервиса и `@QueryHints` на запрос репозитория.
+
+---
+
+### 11.4. CacheEvictService
+
+**Таз на сервис очистки кэша:**
+
+**Класс:** `CacheEvictService`
+**Пакет:** `com.auto_payments.cache`
+**Аннотация:** `@Service`
+**Метод:** `evictAutoPaymentCache(String id)` → `void`
+**Принимает:** `String id`
+**Аннотация:** `@CacheEvict(value = "autoPayments", key = "#id")`
+**Логика:** Удаляет кэш конкретного автоплатежа.
+
+**Метод:** `evictAllAutoPaymentCaches()` → `void`
+**Аннотация:** `@CacheEvict(value = "autoPayments", allEntries = true)`
+**Логика:** Удаляет все записи кэша автоплатежей.
+
+> **Задание:** Создать сервис для управления очисткой кэша.
 
 ---
 
@@ -480,14 +604,44 @@ List<AutoPayment> findByStatusCached(@Param("status") AutoPaymentStatus status);
 
 ### 12.2. @Transactional(readOnly = true)
 
-```java
-@Transactional(readOnly = true)
-public Page<AutoPayment> findAll(Pageable pageable) {
-    return repository.findAll(pageable);
-}
-```
+**ТЗ на методы сервиса с readOnly транзакциями:**
 
-**Поведение:** Запросы с `readOnly = true` направляются на реплику.
+**Класс:** `AutoPaymentService`
+**Метод 1:** `findAll(Pageable pageable)` → `Page<AutoPayment>`
+**Принимает:** `Pageable`
+**Возвращает:** `Page<AutoPayment>`
+**Аннотация:** `@Transactional(readOnly = true)`
+**Логика:** Чтение всех автоплатежей с пагинацией.
+
+**Метод 2:** `findById(String id)` → `Optional<AutoPayment>`
+**Принимает:** `String id`
+**Возвращает:** `Optional<AutoPayment>`
+**Аннотация:** `@Transactional(readOnly = true)`
+
+> **Задание:** Добавить `@Transactional(readOnly = true)` на все read-методы сервиса.
+
+---
+
+### 12.3. DataSourceRouter
+
+**Таз на роутинг read/write:**
+
+**Класс:** `DataSourceRouter`
+**Пакет:** `com.auto_payments.datasource`
+**Аннотации:** `@Configuration`
+**Метод 1:** `primaryDataSource()` → `DataSource` (write)
+**Метод 2:** `replicaDataSource()` → `DataSource` (read)
+**Метод 3:** `routingDataSource()` → `RoutingDataSource`
+**Возвращает:** `RoutingDataSource` с определением `determineCurrentLookupKey()`
+
+**Свойства:**
+
+| DataSource | Тип | URL | Описание |
+|------------|-----|-----|----------|
+| `primary` | Write | `jdbc:postgresql://primary:5432/...` | Основной источник (записи) |
+| `replica` | Read | `jdbc:postgresql://replica:5432/...` | Реплика (чтение) |
+
+> **Задание:** Создать `RoutingDataSource` с переключением между primary и replica на основе `@Transactional(readOnly = true)`.
 
 ---
 

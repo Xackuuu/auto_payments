@@ -4,9 +4,6 @@ import com.auto_payments.dto.rs.AutoPaymentResponse;
 import com.auto_payments.model.AutoPayment;
 import org.mapstruct.Mapper;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-
-import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface AutoPaymentResponseMapper {

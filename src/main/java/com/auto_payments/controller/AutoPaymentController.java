@@ -10,7 +10,6 @@ import com.auto_payments.model.PageResponse;
 import com.auto_payments.service.AutoPaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

@@ -160,52 +160,124 @@ spring:
 
 ## 3. Async Processing
 
-### 3.1. @Async
+### 3.1. @Async — Конфигурация
 
-**Конфигурация:**
+**Таз на AsyncConfig:**
 
-```java
-@Configuration
-@EnableAsync
-public class AsyncConfig {
-    @Bean(name = "paymentExecutor")
-    public Executor paymentTaskExecutor() {
-        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(5);
-        executor.setMaxPoolSize(20);
-        executor.setQueueCapacity(100);
-        executor.setThreadNamePrefix("payment-async-");
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
-        return executor;
-    }
-}
-```
+**Класс:** `AsyncConfig`
+**Пакет:** `com.auto_payments.config`
+**Аннотации:** `@Configuration`, `@EnableAsync`
+
+**Метод:** `paymentTaskExecutor()` → `Executor`
+**Возвращает:** `ThreadPoolTaskExecutor`
+**Параметры:**
+
+| Параметр | Значение | Описание |
+|----------|----------|----------|
+| `corePoolSize` | 5 | Минимум потоков |
+| `maxPoolSize` | 20 | Максимум потоков |
+| `queueCapacity` | 100 | Ёмкость очереди |
+| `threadNamePrefix` | "payment-async-" | Префикс имён потоков |
+| `rejectedExecutionHandler` | `CallerRunsPolicy` | Политика отклонённых задач |
+
+> **Задание:** Создать `AsyncConfig` с `ThreadPoolTaskExecutor` bean.
+
+---
 
 ### 3.2. Async методы
 
-```java
-@Service
-public class AutoPaymentExecutionService {
+**Таз на `AutoPaymentExecutionService`:**
 
-    @Async("paymentExecutor")
-    public CompletableFuture<OperationResult> executePaymentAsync(String paymentId) {
-        try {
-            Operation operation = createPendingOperation(paymentId);
-            boolean success = processPayment(operation);
-            return CompletableFuture.completedFuture(
-                success ? OperationResult.success(operation) : OperationResult.failed(operation, "Processing failed"));
-        } catch (Exception e) {
-            return CompletableFuture.completedFuture(OperationResult.failed(paymentId, e.getMessage()));
-        }
-    }
+**Класс:** `AutoPaymentExecutionService`
+**Пакет:** `com.auto_payments.async`
+**Аннотация:** `@Service`
 
-    @Async("paymentExecutor")
-    public CompletableFuture<Void> batchExecutePayments(List<String> paymentIds) {
-        paymentIds.forEach(this::executePaymentAsync);
-        return CompletableFuture.completedFuture(null);
-    }
-}
-```
+**Метод 1:** `executePaymentAsync(String paymentId)` → `CompletableFuture<OperationResult>`
+**Принимает:** `String paymentId`
+**Возвращает:** `CompletableFuture<OperationResult>`
+**Аннотация:** `@Async("paymentExecutor")`
+**Логика:** Создать `PENDING` операцию → выполнить платёж → вернуть `OperationResult.success()` или `OperationResult.failed()`.
+
+**Метод 2:** `batchExecutePayments(List<String> paymentIds)` → `CompletableFuture<Void>`
+**Принимает:** `List<String> paymentIds`
+**Возвращает:** `CompletableFuture<Void>`
+**Аннотация:** `@Async("paymentExecutor")`
+**Логика:** Для каждого paymentId вызвать `executePaymentAsync()`.
+
+> **Задание:** Создать async-сервис с методами executePaymentAsync и batchExecutePayments.
+
+---
+
+### 3.3. CompletableFuture — Справочник операций
+
+| Метод | Описание |
+|-------|----------|
+| `completedFuture(result)` | Успешный результат |
+| `failedFuture(exception)` | Исключение |
+| `exceptionally(fn)` | Обработка исключения |
+| `thenApply(fn)` | Трансформация результата |
+| `thenAccept(fn)` | Обработка результата (void) |
+| `join()` | Блокирующее ожидание |
+
+> **Задание:** Использовать эти операции в async-методах.
+
+---
+
+### 3.4. BatchExecutionService
+
+**Таз на `BatchExecutionService`:**
+
+**Класс:** `BatchExecutionService`
+**Пакет:** `com.auto_payments.async`
+**Аннотация:** `@Service`
+
+**Метод:** `executeBatch(List<String> paymentIds, int chunkSize)` → `CompletableFuture<BatchExecutionResponse>`
+**Принимает:** `List<String> paymentIds`, `int chunkSize`
+**Возвращает:** `CompletableFuture<BatchExecutionResponse>`
+**Логика:** Разбить список на чанки по `chunkSize` (50). Для каждого чанка выполнить параллельно. Собрать результаты в `BatchExecutionResponse`.
+
+> **Задание:** Создать batch-сервис с чанк-обработкой.
+
+---
+
+### 3.5. BatchController
+
+**Таз на `BatchController`:**
+
+**Класс:** `BatchController`
+**Пакет:** `com.auto_payments.controller`
+**Mapping:** `@RequestMapping("/api/v1/auto-payments/batch")`
+
+**Метод:** `executeBatch(BatchExecutionRequest request)` → `ResponseEntity<BatchExecutionResponse>`
+**HTTP:** `POST /api/v1/auto-payments/batch/execute`
+**Принимает:** `BatchExecutionRequest` (с полем `paymentIds`)
+**Возвращает:** `ResponseEntity<BatchExecutionResponse>`
+**Логика:** Передать `paymentIds` в `batchExecutionService.executeBatch()`. Вернуть результат.
+
+**DTO `BatchExecutionRequest`:**
+
+| Поле | Тип | Nullable | Описание |
+|------|-----|----------|----------|
+| `paymentIds` | `List<String>` | Нет | Список ID платежей |
+
+**DTO `BatchExecutionResponse`:**
+
+| Поле | Тип | Nullable | Описание |
+|------|-----|----------|----------|
+| `batchId` | `String` | Нет | ID батча |
+| `total` | `Integer` | Нет | Общее количество |
+| `results` | `List<BatchResult>` | Нет | Результаты |
+
+**DTO `BatchResult`:**
+
+| Поле | Тип | Nullable | Описание |
+|------|-----|----------|----------|
+| `paymentId` | `String` | Нет | ID платежа |
+| `status` | `String` | Нет | SUCCESS/FAILED |
+| `operationId` | `String` | Да | ID операции |
+| `errorMessage` | `String` | Да | Сообщение об ошибке |
+
+> **Задание:** Создать контроллер и DTO для batch execution.
 
 ### 3.3. CompletableFuture
 
@@ -346,39 +418,122 @@ Content-Length: 512  (compressed size)
 | `auto-payment:status-changed`  | Изменение статуса                             |
 | `auto-payment:executed`        | Выполнение автоплатежа                        |
 
-### 7.2. Publisher
+### 7.2. Redis Event Publisher
 
-```java
-@Service
-public class RedisEventPublisher {
-    private final StringRedisTemplate redisTemplate;
+**Таз на `RedisEventPublisher`:**
 
-    public void publishAutoPaymentCreated(AutoPayment payment) {
-        AutoPaymentEvent event = new AutoPaymentEvent("AUTO_PAYMENT_CREATED", payment);
-        redisTemplate.convertAndSend("auto-payment:created", objectMapper.writeValueAsString(event));
-    }
-}
-```
+**Класс:** `RedisEventPublisher`
+**Пакет:** `com.auto_payments.redis`
+**Аннотация:** `@Service`
+**Зависимости:** `StringRedisTemplate`, `ObjectMapper`
 
-### 7.3. Subscriber
+**Метод:** `publishAutoPaymentCreated(AutoPayment payment)` → `void`
+**Принимает:** `AutoPayment payment`
+**Логика:** Создать `AutoPaymentEvent` с типом `AUTO_PAYMENT_CREATED` → сериализовать в JSON → отправить через `redisTemplate.convertAndSend("auto-payment:created", json)`.
 
-```java
-@Service
-public class AutoPaymentEventListener implements MessageListener {
-    @Override
-    public void onMessage(Message message, byte[] pattern) {
-        String channel = new String(message.getChannel());
-        String body = new String(message.getBody());
+**Метод:** `publishAutoPaymentDeleted(String paymentId)` → `void`
+**Принимает:** `String paymentId`
+**Логика:** Отправить событие `AUTO_PAYMENT_DELETED` в канал `auto-payment:deleted`.
 
-        switch (channel) {
-            case "auto-payment:created" -> handleCreated(body);
-            case "auto-payment:deleted" -> handleDeleted(body);
-            case "auto-payment:status-changed" -> handleStatusChanged(body);
-            case "auto-payment:executed" -> handleExecuted(body);
-        }
-    }
-}
-```
+**Метод:** `publishAutoPaymentStatusChanged(String paymentId, AutoPaymentStatus newStatus)` → `void`
+**Принимает:** `String paymentId`, `AutoPaymentStatus newStatus`
+**Логика:** Отправить событие `AUTO_PAYMENT_STATUS_CHANGED` в канал `auto-payment:status-changed`.
+
+**Метод:** `publishAutoPaymentExecuted(String paymentId, String operationId)` → `void`
+**Принимает:** `String paymentId`, `String operationId`
+**Логика:** Отправить событие `AUTO_PAYMENT_EXECUTED` в канал `auto-payment:executed`.
+
+> **Задание:** Создать `RedisEventPublisher` с методами для каждого типа событий.
+
+---
+
+### 7.3. Redis Event Listener
+
+**Таз на `AutoPaymentEventListener`:**
+
+**Класс:** `AutoPaymentEventListener`
+**Пакет:** `com.auto_payments.redis`
+**Аннотация:** `@Service`
+**Реализует:** `MessageListener`
+**Зависимости:** `AutoPaymentService`
+
+**Метод:** `onMessage(Message message, byte[] pattern)` → `void`
+**Принимает:** `Message` (channel + body), `byte[] pattern`
+**Логика:** Извлечь channel и body → switch по channel → вызвать соответствующий handler.
+
+**Метод:** `handleCreated(String body)` → `void`
+**Принимает:** `String body` (JSON)
+**Логика:** Десериализовать → обработать событие создания.
+
+**Метод:** `handleDeleted(String body)` → `void`
+**Метод:** `handleStatusChanged(String body)` → `void`
+**Метод:** `handleExecuted(String body)` → `void`
+
+> **Задание:** Создать `MessageListener` для обработки Redis Pub/Sub событий.
+
+---
+
+### 7.4. AutoPaymentEvent DTO
+
+**Таз на `AutoPaymentEvent`:**
+
+**Класс:** `AutoPaymentEvent`
+**Пакет:** `com.auto_payments.dto`
+
+| Поле | Тип | Nullable | Описание |
+|------|-----|----------|----------|
+| `eventType` | `String` | Нет | Тип события |
+| `eventId` | `String` | Нет | UUID события |
+| `timestamp` | `LocalDateTime` | Нет | Время события |
+| `payload` | `Map<String, Object>` | Нет | Данные события |
+| `metadata` | `Map<String, String>` | Да | Метаданные |
+
+> **Задание:** Создать DTO для событий Redis Pub/Sub.
+
+---
+
+### 7.5. CacheService
+
+**Таз на `CacheService`:**
+
+**Класс:** `CacheService`
+**Пакет:** `com.auto_payments.cache`
+**Аннотация:** `@Service`
+
+**Метод:** `getAutoPayment(String id)` → `Optional<AutoPayment>`
+**Принимает:** `String id`
+**Возвращает:** `Optional<AutoPayment>`
+**Логика:** Проверить Caffeine кэш → если нет → проверить Redis → если нет → запросить из БД → сохранить в кэш.
+
+**Метод:** `putAutoPayment(AutoPayment payment)` → `void`
+**Принимает:** `AutoPayment payment`
+**Логика:** Сохранить в Caffeine (TTL 30m) и Redis (TTL 30m).
+
+**Метод:** `evictAutoPayment(String id)` → `void`
+**Принимает:** `String id`
+**Логика:** Удалить из Caffeine и Redis.
+
+> **Задание:** Создать абстракцию кэширования с L1 (Caffeine) + L2 (Redis).
+
+---
+
+### 7.6. CachingConfig
+
+**Таз на `CachingConfig`:**
+
+**Класс:** `CachingConfig`
+**Пакет:** `com.auto_payments.config`
+**Аннотации:** `@Configuration`, `@EnableCaching`
+
+**Метод:** `caffeineCacheManager()` → `CacheManager`
+**Возвращает:** `CaffeineCacheManager`
+**Параметры:** `maximumSize=10000`, `expireAfterWrite=30m`, `recordStats=true`
+
+**Метод:** `redisCacheManager(RedisConnectionFactory factory)` → `CacheManager`
+**Возвращает:** `RedisCacheManager`
+**Параметры:** TTL для `autoPayments` = 30m, для `operations` = 5m
+
+> **Задание:** Создать конфигурацию кэшей Caffeine и Redis.
 
 ---
 

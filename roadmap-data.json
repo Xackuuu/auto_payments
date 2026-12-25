@@ -1172,51 +1172,51 @@
       "Spring Boot" : {
         "subItems" : {
           "Profiles (dev, prod, test и т.д.)" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Spring Boot starters" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "application.properties / application.yml" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Externalized configuration" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Auto-configuration и @EnableAutoConfiguration" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "DevTools" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Flyway / Liquibase integration" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Custom actuators" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Actuator: health, metrics, info endpoints" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Embedded servers (Tomcat, Jetty, Undertow)" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           },
           "Spring Boot Test — @SpringBootTest, @WebMvcTest, @DataJpaTest" : {
-            "practice" : false,
-            "theory" : false
+            "practice" : true,
+            "theory" : true
           }
         },
-        "checked" : false
+        "checked" : true
       },
       "Spring Core" : {
         "subItems" : {

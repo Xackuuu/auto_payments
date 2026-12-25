@@ -394,23 +394,190 @@ spring:
 
 ### 8.3. CacheManager
 
-```java
-@Bean
-public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
-    RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()
-        .entryTtl(Duration.ofMinutes(30))
-        .serializeValuesWith(
-            RedisSerializationContext.SerializationPair
-                .fromSerializer(new GenericJackson2JsonRedisSerializer()))
-        .disableCachingNullValues();
+**Таз на RedisCacheConfig:**
 
-    return RedisCacheManager.builder(connectionFactory)
-        .cacheDefaults(config)
-        .withCacheConfiguration("operations",
-            RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofMinutes(5)))
-        .build();
-}
-```
+**Класс:** `RedisCacheConfig`
+**Пакет:** `com.auto_payments.config`
+**Аннотации:** `@Configuration`
+
+**Метод:** `cacheManager(RedisConnectionFactory connectionFactory)` → `CacheManager`
+**Принимает:** `RedisConnectionFactory`
+**Возвращает:** `RedisCacheManager`
+**Логика:** Настроить CacheManager:
+- Default TTL: 30 минут
+- Сериализация: `GenericJackson2JsonRedisSerializer`
+- Отключить кэширование null
+- Отдельный кэш `operations` с TTL 5 минут
+
+> **Задание:** Создать `RedisCacheManager` с TTL для разных кэшей.
+
+---
+
+### 8.4. RedisTemplateConfig
+
+**Таз на `RedisTemplateConfig`:**
+
+**Класс:** `RedisTemplateConfig`
+**Пакет:** `com.auto_payments.redis`
+**Аннотации:** `@Configuration`
+
+**Метод:** `redisTemplate(RedisConnectionFactory connectionFactory)` → `RedisTemplate<String, Object>`
+**Возвращает:** `RedisTemplate` с JSON сериализатором
+
+> **Задание:** Создать `RedisTemplate` с кастомными сериализаторами.
+
+---
+
+### 8.5. RedisTTLManager
+
+**Таз на `RedisTTLManager`:**
+
+**Класс:** `RedisTTLManager`
+**Пакет:** `com.auto_payments.redis`
+**Аннотация:** `@Service`
+
+**Метод:** `setTTL(String key, Duration ttl)` → `void`
+**Принимает:** `String key`, `Duration ttl`
+
+**Метод:** `getTTL(String key)` → `Long`
+**Принимает:** `String key`
+**Возвращает:** `Long` оставшееся время в секундах
+
+> **Задание:** Создать менеджер TTL для Redis ключей.
+
+---
+
+### 8.6. RedisKeyBuilder
+
+**Таз на `RedisKeyBuilder`:**
+
+**Класс:** `RedisKeyBuilder`
+**Пакет:** `com.auto_payments.redis`
+
+**Метод:** `buildAutoPaymentKey(String id)` → `String`
+**Принимает:** `String id`
+**Возвращает:** `String` key pattern `"autoPayment:{id}"`
+
+**Метод:** `buildOperationKey(String id)` → `String`
+**Возвращает:** `String` key pattern `"operation:{id}"`
+
+**Метод:** `buildRateLimitKey(String userId)` → `String`
+**Возвращает:** `String` key pattern `"rateLimit:{userId}"`
+
+> **Задание:** Создать builder для генерации Redis key patterns.
+
+---
+
+### 8.7. RedisStreamService
+
+**Таз на `RedisStreamService`:**
+
+**Класс:** `RedisStreamService`
+**Пакет:** `com.auto_payments.streams`
+
+**Метод:** `addEvent(String stream, Map<String, String> fields)` → `String`
+**Принимает:** `String stream`, `Map<String, String> fields`
+**Возвращает:** `String` ID добавленного сообщения
+**Логика:** `XADD stream * field1 value1 field2 value2`
+
+**Метод:** `readFromGroup(String stream, String group, String consumer, int count)` → `List<Map<String, String>>`
+**Принимает:** `String stream`, `String group`, `String consumer`, `int count`
+**Возвращает:** `List<Map<String, String>>`
+**Логика:** `XREADGROUP GROUP group consumer COUNT count STREAMS stream >`
+
+**Метод:** `acknowledge(String stream, String messageId)` → `void`
+**Принимает:** `String stream`, `String messageId`
+**Логика:** `XACK stream messageId`
+
+> **Задание:** Создать сервис для Redis Streams (XADD, XREADGROUP, XACK).
+
+---
+
+### 8.8. ConsumerGroupManager
+
+**Таз на `ConsumerGroupManager`:**
+
+**Класс:** `ConsumerGroupManager`
+**Пакет:** `com.auto_payments.streams`
+
+**Метод:** `createGroup(String stream, String groupName)` → `void`
+**Принимает:** `String stream`, `String groupName`
+**Логика:** `XGROUP CREATE stream groupName $ MKSTREAM`
+
+> **Задание:** Создать менеджер consumer groups для Redis Streams.
+
+---
+
+### 8.9. RedisMessagePublisher
+
+**Таз на `RedisMessagePublisher`:**
+
+**Класс:** `RedisMessagePublisher`
+**Пакет:** `com.auto_payments.pubsub`
+
+**Метод:** `publish(String channel, String message)` → `void`
+**Принимает:** `String channel`, `String message`
+**Логика:** `PUBLISH channel message`
+
+> **Задание:** Создать publisher для Redis Pub/Sub.
+
+---
+
+### 8.10. RedisMessageListener
+
+**Таз на `RedisMessageListener`:**
+
+**Класс:** `RedisMessageListener`
+**Пакет:** `com.auto_payments.pubsub`
+**Реализует:** `MessageListener`
+
+**Метод:** `onMessage(Message message, byte[] pattern)` → `void`
+**Принимает:** `Message`, `byte[] pattern`
+**Логика:** Извлечь channel и body → switch по channel → вызвать handler.
+
+> **Задание:** Создать listener для Redis Pub/Sub.
+
+---
+
+### 8.11. RedisConfig
+
+**Таз на `RedisConfig`:**
+
+**Класс:** `RedisConfig`
+**Пакет:** `com.auto_payments.config`
+**Аннотации:** `@Configuration`
+
+**Метод:** `redisConnectionFactory()` → `RedisConnectionFactory`
+**Возвращает:** `LettuceConnectionFactory`
+
+**Метод:** `redisTemplate()` → `RedisTemplate<String, String>`
+**Возвращает:** `RedisTemplate` с `StringRedisSerializer`
+
+> **Задание:** Создать конфигурацию Redis с Lettuce connection factory.
+
+---
+
+### 8.12. RedisKeyStats
+
+**Таз на `RedisAdminController`:**
+
+**Класс:** `RedisAdminController`
+**Пакет:** `com.auto_payments.controller`
+**Mapping:** `@RequestMapping("/api/v1/redis")`
+
+**Метод:** `getKeyStats()` → `ResponseEntity<RedisKeyStats>`
+**HTTP:** `GET /api/v1/redis/stats`
+**Возвращает:** `ResponseEntity<RedisKeyStats>`
+**Логика:** Получить информацию о ключах Redis через `DBSIZE`, `INFO keyspace`.
+
+**DTO `RedisKeyStats`:**
+
+| Поле | Тип | Описание |
+|------|-----|----------|
+| `totalKeys` | `Long` | Общее число ключей |
+| `databases` | `Map<String, Long>` | Ключей по базам |
+
+> **Задание:** Создать админ-контроллер для мониторинга Redis.
 
 ---
 

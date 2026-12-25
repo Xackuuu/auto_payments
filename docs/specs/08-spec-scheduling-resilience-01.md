@@ -53,21 +53,22 @@ com.auto_payments
 
 ### 2.1. @EnableScheduling
 
-```java
-@Configuration
-@EnableScheduling
-public class SchedulingConfig {
-    @Bean
-    public TaskScheduler taskScheduler() {
-        ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
-        scheduler.setPoolSize(5);
-        scheduler.setThreadNamePrefix("auto-payment-scheduler-");
-        scheduler.setAwaitTerminationSeconds(30);
-        scheduler.setWaitForTasksToCompleteOnShutdown(true);
-        return scheduler;
-    }
-}
-```
+**Таз на SchedulingConfig:**
+
+**Класс:** `SchedulingConfig`
+**Пакет:** `com.auto_payments.config`
+**Аннотации:** `@Configuration`, `@EnableScheduling`
+**Метод:** `taskScheduler()` → `ThreadPoolTaskScheduler`
+**Возвращает:** настроенный `ThreadPoolTaskScheduler`
+**Параметры:**
+- `setPoolSize(5)` — размер пула потоков
+- `setThreadNamePrefix("auto-payment-scheduler-")` — префикс имён потоков
+- `setAwaitTerminationSeconds(30)` — ожидание завершения при shutdown
+- `setWaitForTasksToCompleteOnShutdown(true)` — дождаться завершения задач
+
+> **Задание:** Создать `SchedulingConfig` с `ThreadPoolTaskScheduler`.
+
+---
 
 ### 2.2. Cron expressions (6-полевые)
 
@@ -92,14 +93,47 @@ public class SchedulingConfig {
 | `YEAR`   | `0 0 0 1 1 *`               | 1 января в 00:00                              |
 | `CUSTOM` | Динамический                 | На основе `customIntervalSeconds`              |
 
+---
+
 ### 2.4. Dynamic Cron
 
-```java
-@Scheduled(cron = "#{@autoPaymentCronProvider.getCronFor(#paymentId)}")
-public void executePayment(String paymentId) {
-    // execute
-}
-```
+**Таз на Dynamic Cron Provider:**
+
+**Класс:** `AutoPaymentCronProvider`
+**Пакет:** `com.auto_payments.scheduler`
+**Аннотация:** `@Component` (как `@Bean`)
+**Метод:** `getCronFor(String paymentId)` → `String`
+**Принимает:** `String paymentId`
+**Возвращает:** `String` — cron expression для заданного платежа
+**Логика:** Загрузить `AutoPayment` по ID → получить `period` и `customIntervalSeconds` → вернуть соответствующую cron expression.
+
+**Метод:** `getCronForPeriod(Period period, Long intervalSeconds)` → `String`
+**Принимает:** `Period`, `Long intervalSeconds`
+**Возвращает:** `String` cron expression
+**Логика:** Маппинг period → cron: DAY=`0 0 0 * * *`, WEEK=`0 0 0 * * 2`, MONTH=`0 0 0 1 * *`, YEAR=`0 0 0 1 1 *`, CUSTOM → вычисление из intervalSeconds.
+
+> **Задание:** Создать `AutoPaymentCronProvider` bean для динамических cron выражений.
+
+---
+
+### 2.5. AutoPaymentScheduler
+
+**Таз на `AutoPaymentScheduler`:**
+
+**Класс:** `AutoPaymentScheduler`
+**Пакет:** `com.auto_payments.scheduler`
+**Аннотации:** `@Component`
+
+**Метод:** `executeScheduledPayments()` → `void`
+**Аннотация:** `@Scheduled(cron = "#{@autoPaymentCronProvider.getCronFor('default')}")`
+**Логика:** Найти все активные платежи с `nextExecutionAt <= now` → выполнить через `PaymentExecutor`.
+
+**Метод:** `executeSinglePayment(String paymentId)` → `void`
+**Аннотация:** `@Scheduled(cron = "#{@autoPaymentCronProvider.getCronFor(#paymentId)}")`
+**Принимает:** `String paymentId`
+**Логика:** Выполнить один автоплатёж по ID.
+
+> **Задание:** Создать `AutoPaymentScheduler` с `@Scheduled` методами.
 
 ### 2.5. Scheduling Pool Size
 
@@ -255,40 +289,71 @@ resilience4j:
 | Retry exhausted              | Логирование + создание задачи на повтор       |
 | Bulkhead full                | Быстрый отказ (fail-fast)                     |
 
-### 4.2. Fallback примеры
+### 4.2. Fallback методы
 
-```java
-@CircuitBreaker(name = "autoPaymentService", fallbackMethod = "executePaymentFallback")
-public OperationResult executePayment(String paymentId) {
-    return paymentExecutor.execute(paymentId);
-}
+**Таз на `PaymentExecutor` с Resilience4j:**
 
-// Fallback
-public OperationResult executePaymentFallback(String paymentId, CircuitBreakerOpenException ex) {
-    log.warn("Circuit breaker is open for payment {}", paymentId);
-    return OperationResult.pending(paymentId);
-}
+**Класс:** `PaymentExecutor`
+**Пакет:** `com.auto_payments.resilience`
+**Аннотация:** `@Service`
 
-@RateLimiter(name = "autoPaymentService", fallbackMethod = "rateLimitFallback")
-public OperationResult executePaymentWithRateLimit(String paymentId) {
-    return paymentExecutor.execute(paymentId);
-}
+**Метод 1:** `executePayment(String paymentId)` → `OperationResult`
+**Принимает:** `String paymentId`
+**Возвращает:** `OperationResult`
+**Аннотация:** `@CircuitBreaker(name = "autoPaymentService", fallbackMethod = "executePaymentFallback")`
+**Логика:** Выполняет платёж через `paymentExecutor.execute(paymentId)`. При open circuit → fallback.
 
-public OperationResult rateLimitFallback(String paymentId, RateLimiterFullException ex) {
-    log.warn("Rate limit exceeded for payment {}", paymentId);
-    return OperationResult.queued(paymentId);
-}
+**Метод 1 (fallback):** `executePaymentFallback(String paymentId, CircuitBreakerOpenException ex)` → `OperationResult`
+**Принимает:** `String paymentId`, `CircuitBreakerOpenException`
+**Возвращает:** `OperationResult.pending(paymentId)`
+**Логика:** Логирование + возврат статуса PENDING.
 
-@Retry(name = "autoPaymentService", fallbackMethod = "retryFallback")
-public OperationResult executePaymentWithRetry(String paymentId) {
-    return paymentExecutor.execute(paymentId);
-}
+---
 
-public OperationResult retryFallback(String paymentId, Exception ex) {
-    log.error("All retries failed for payment {}: {}", paymentId, ex.getMessage());
-    return OperationResult.failed(paymentId, ex.getMessage());
-}
-```
+**Метод 2:** `executePaymentWithRateLimit(String paymentId)` → `OperationResult`
+**Принимает:** `String paymentId`
+**Возвращает:** `OperationResult`
+**Аннотация:** `@RateLimiter(name = "autoPaymentService", fallbackMethod = "rateLimitFallback")`
+
+**Метод 2 (fallback):** `rateLimitFallback(String paymentId, RateLimiterFullException ex)` → `OperationResult`
+**Возвращает:** `OperationResult.queued(paymentId)`
+
+---
+
+**Метод 3:** `executePaymentWithRetry(String paymentId)` → `OperationResult`
+**Принимает:** `String paymentId`
+**Возвращает:** `OperationResult`
+**Аннотация:** `@Retry(name = "autoPaymentService", fallbackMethod = "retryFallback")`
+
+**Метод 3 (fallback):** `retryFallback(String paymentId, Exception ex)` → `OperationResult`
+**Возвращает:** `OperationResult.failed(paymentId, ex.getMessage())`
+
+> **Задание:** Создать `PaymentExecutor` с 3 методами + fallback для каждого. Создать `OperationResult` DTO с фабричными методами `pending()`, `queued()`, `failed()`.
+
+---
+
+### 4.3. DTO OperationResult
+
+**Таз на `OperationResult`:**
+
+**Класс:** `OperationResult`
+**Пакет:** `com.auto_payments.resilience`
+**Поля:**
+
+| Поле | Тип | Nullable | Описание |
+|------|-----|----------|----------|
+| `paymentId` | `String` | Нет | ID платежа |
+| `status` | `String` | Нет | Результат (PENDING, QUEUED, FAILED, SUCCESS) |
+| `errorMessage` | `String` | Да | Сообщение об ошибке |
+
+**Статические фабричные методы:**
+
+| Метод | Возвращает | Описание |
+|-------|-----------|----------|
+| `pending(String paymentId)` | `OperationResult` | Статус PENDING |
+| `queued(String paymentId)` | `OperationResult` | Статус QUEUED |
+| `failed(String paymentId, String message)` | `OperationResult` | Статус FAILED с сообщением |
+| `success(String paymentId)` | `OperationResult` | Статус SUCCESS |
 
 ---
 
@@ -336,51 +401,71 @@ public OperationResult retryFallback(String paymentId, Exception ex) {
 
 ## 6. Эндпоинты для управления
 
-### 6.1. Получение состояния Resilience4j
+### 6.1. Эндпоинт получения состояния Resilience4j
 
-```
-GET /api/v1/resilience/circuit-breakers
-```
+**Таз на `ResilienceController`:**
 
-**Ответ — `200 OK`:**
+**Класс:** `ResilienceController`
+**Пакет:** `com.auto_payments.controller`
+**Mapping:** `@RequestMapping("/api/v1/resilience")`
 
-```json
-{
-  "circuitBreakers": [
-    {
-      "name": "autoPaymentService",
-      "state": "CLOSED",
-      "failureRate": 10,
-      "numCalls": 100,
-      "numFailedCalls": 10,
-      "slowCallRate": 5
-    }
-  ],
-  "rateLimiters": [
-    {
-      "name": "autoPaymentService",
-      "availablePermissions": 8,
-      "limitForPeriod": 10
-    }
-  ]
-}
-```
+**Метод 1:** `getCircuitBreakerStatus()` → `ResponseEntity<ResilienceMetrics>`
+**HTTP:** `GET /api/v1/resilience/circuit-breakers`
+**Возвращает:** `ResponseEntity<ResilienceMetrics>`
+**Логика:** Получить метрики всех circuit breakers через `CircuitBreakerRegistry`. Вернуть список с state, failureRate, numCalls, numFailedCalls, slowCallRate.
 
-### 6.2. Сброс Circuit Breaker
+**Метод 2:** `getRateLimiterStatus()` → `ResponseEntity<List<RateLimiterStatus>>`
+**HTTP:** `GET /api/v1/resilience/rate-limiters`
+**Возвращает:** `ResponseEntity<List<RateLimiterStatus>>`
+**Логика:** Получить метрики всех rate limiter'ов через `RateLimiterRegistry`. Вернуть список с availablePermissions, limitForPeriod.
 
-```
-POST /api/v1/resilience/circuit-breakers/{name}/reset
-```
+---
 
-**Ответ — `200 OK`:**
+### 6.2. DTO ResilienceMetrics
 
-```json
-{
-  "name": "autoPaymentService",
-  "state": "CLOSED",
-  "reset": true
-}
-```
+**Таз на `ResilienceMetrics`:**
+
+**Класс:** `ResilienceMetrics`
+**Пакет:** `com.auto_payments.dto`
+**Поля:**
+
+| Поле | Тип | Описание |
+|------|-----|----------|
+| `circuitBreakers` | `List<CircuitBreakerStatus>` | Список CB |
+| `rateLimiters` | `List<RateLimiterStatus>` | Список RL |
+
+**Класс:** `CircuitBreakerStatus`
+**Поля:**
+
+| Поле | Тип | Описание |
+|------|-----|----------|
+| `name` | `String` | Имя CB |
+| `state` | `String` | CLOSED/OPEN/HALF_OPEN |
+| `failureRate` | `Double` | Процент ошибок |
+| `numCalls` | `Integer` | Общее число вызовов |
+| `numFailedCalls` | `Integer` | Число ошибок |
+| `slowCallRate` | `Double` | Процент медленных вызовов |
+
+**Класс:** `RateLimiterStatus`
+**Поля:**
+
+| Поле | Тип | Описание |
+|------|-----|----------|
+| `name` | `String` | Имя RL |
+| `availablePermissions` | `Integer` | Доступные разрешения |
+| `limitForPeriod` | `Integer` | Лимит за период |
+
+---
+
+### 6.3. Эндпоинт сброса Circuit Breaker
+
+**Метод 3:** `resetCircuitBreaker(String name)` → `ResponseEntity<CircuitBreakerStatus>`
+**HTTP:** `POST /api/v1/resilience/circuit-breakers/{name}/reset`
+**Принимает:** `@PathVariable String name`
+**Возвращает:** `ResponseEntity<CircuitBreakerStatus>`
+**Логика:** Вызвать `circuitBreakerRegistry.circuitBreaker(name).reset()`. Вернуть обновлённый статус.
+
+> **Задание:** Создать `ResilienceController` с методами получения статуса и сброса CB/RL. Создать DTO `ResilienceMetrics`, `CircuitBreakerStatus`, `RateLimiterStatus`.
 
 ---
 

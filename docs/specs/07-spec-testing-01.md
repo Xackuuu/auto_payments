@@ -110,35 +110,26 @@ assertThat(result).isEqualTo(expected, "Payment amount should match");
 
 ### 2.4. Arrange-Act-Assert Pattern
 
-```java
-@Test
-@DisplayName("Should create auto payment with valid data")
-void shouldCreateAutoPaymentWithValidData() {
-    // Arrange
-    AutoPaymentCreateRequest request = new AutoPaymentCreateRequest();
-    request.setName("Оплата подписки");
-    request.setAmount(new BigDecimal("299.99"));
-    request.setCurrency("RUB");
-    request.setPeriod("MONTH");
-    request.setDayOfMonth(15);
-    request.setHourOfDay(10);
+**ТЗ на тест контроллера:**
 
-    AutoPayment expectedPayment = new AutoPayment();
-    expectedPayment.setId("550e8400-e29b-41d4-a716-446655440000");
-    expectedPayment.setName("Оплата подписки");
-    expectedPayment.setAmount(new BigDecimal("299.99"));
+**Класс:** `AutoPaymentControllerTest`
+**Метод:** `shouldCreateAutoPaymentWithValidData()` → `void`
+**Аннотации:** `@Test`, `@DisplayName("Should create auto payment with valid data")`
 
-    given(service.create(any(AutoPaymentCreateRequest.class))).willReturn(expectedPayment);
+**Arrange (Подготовка):**
+1. Создать `AutoPaymentCreateRequest` с валидными данными (name, amount=299.99, currency=RUB, period=MONTH)
+2. Создать ожидаемый `AutoPayment` с ID и заполненными полями
+3. Мокировать `service.create(any())` → `willReturn(expectedPayment)`
 
-    // Act
-    ResponseEntity<AutoPaymentResponse> response = controller.create(request);
+**Act (Действие):**
+4. Вызвать `controller.create(request)`
 
-    // Assert
-    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-    assertThat(response.getBody().getName()).isEqualTo("Оплата подписки");
-    assertThat(response.getBody().getAmount()).isEqualByComparingTo(new BigDecimal("299.99"));
-}
-```
+**Assert (Проверка):**
+5. Проверить `response.getStatusCode() == HttpStatus.CREATED`
+6. Проверить `response.getBody().getName() == "Оплата подписки"`
+7. Проверить `response.getBody().getAmount() == 299.99`
+
+> **Задание:** Написать тест по паттерну Arrange-Act-Assert для метода создания автоплатежа.
 
 ---
 
@@ -170,63 +161,69 @@ void shouldCreateAutoPaymentWithValidData() {
 | `@Spy`             | Создаёт spy (частичный mock)                  |
 | `@Captor`          | ArgumentCaptor для захвата параметров         |
 
-### 3.3. When/ThenReturn
+### 3.3. When/ThenReturn — Паттерны мокирования
 
-```java
-// Basic
-given(service.findById("id")).willReturn(payment);
+**Основные паттерны:**
 
-// With exception
-given(service.findById("nonexistent")).willThrow(ResourceNotFoundException.class);
+| Паттерн | Описание |
+|---------|----------|
+| `given(service.findById("id")).willReturn(payment)` | Возврат значения |
+| `given(service.findById("id")).willThrow(Exception.class)` | Бросок исключения |
+| `given(service.findAll()).willReturn(Page.empty()).willReturn(Page.of(items))` | Последовательные возвраты |
+| `given(service.count()).willAnswer(invocation -> repository.count())` | Динамический ответ |
+| `doThrow(Exception.class).when(service).delete("id")` | Mock бросает исключение |
+| `doNothing().when(service).pause(any())` | Mock ничего не делает |
 
-// With multiple returns
-given(service.findAll(pageable))
-    .willReturn(Page.empty())
-    .willReturn(Page.of(payments));
+> **Задание:** Использовать эти паттерны в unit-тестах сервиса.
 
-// With answer
-given(service.count()).willAnswer(invocation -> repository.count());
+---
 
-// DoThrow/DoNothing
-doThrow(new RuntimeException()).when(service).delete("id");
-doNothing().when(service).pause(anyString());
-```
+### 3.4. Verify — Проверка вызовов
 
-### 3.4. Verify
+**Основные паттерны:**
 
-```java
-// Verify method was called
-verify(service, times(1)).create(any(AutoPaymentCreateRequest.class));
+| Паттерн | Описание |
+|---------|----------|
+| `verify(service, times(1)).create(any())` | Проверить что метод вызван 1 раз |
+| `verify(service, never()).delete(any())` | Проверить что метод НЕ вызван |
+| `verify(service, timeout(1000)).execute(any())` | Проверка с таймаутом 1 сек |
+| `ArgumentCaptor.forClass(AutoPayment.class)` + `verify(repo).save(captor.capture())` | Захват аргумента для проверки |
 
-// Verify method was never called
-verify(service, never()).delete(anyString());
+> **Задание:** Использовать `verify` для проверки вызовов репозитория и `ArgumentCaptor` для проверки переданных данных.
 
-// Verify with timeout
-verify(service, timeout(1000)).executePayment(anyString());
-
-// Verify argument captor
-ArgumentCaptor<AutoPayment> captor = ArgumentCaptor.forClass(AutoPayment.class);
-verify(repository).save(captor.capture());
-AutoPayment saved = captor.getValue();
-assertThat(saved.getName()).isEqualTo("Оплата подписки");
-```
+---
 
 ### 3.5. Argument Matchers
 
-```java
-// Any
-given(service.findById(anyString())).willReturn(payment);
+**Основные matchers:**
 
-// Specific value
-given(service.findByStatus(eq(ACTIVE))).willReturn(list);
+| Matcher | Описание |
+|---------|----------|
+| `anyString()` | Любой String |
+| `any()` | Любой объект |
+| `eq(value)` | Конкретное значение |
+| `greaterThan(value)` | Больше значения |
+| `any(AutoPaymentCreateRequest.class)` | Любой Request конкретного типа |
 
-// Custom matcher
-given(service.findByAmount(greaterThan(BigDecimal.ZERO))).willReturn(list);
+> **Задание:** Использовать matchers в `given()` и `verify()`.
 
-// Captor
-ArgumentCaptor<AutoPayment> captor = ArgumentCaptor.forClass(AutoPayment.class);
-verify(repository).save(captor.capture());
-```
+---
+
+### 3.6. Assertion Helpers
+
+**ТЗ на `AssertionHelper`:**
+
+**Класс:** `AssertionHelper`
+**Пакет:** `com.auto_payments.test.util`
+**Метод:** `assertAutoPaymentResponse(AutoPaymentResponse response, String expectedName, BigDecimal expectedAmount)` → `void`
+**Принимает:** `AutoPaymentResponse`, `String`, `BigDecimal`
+**Логика:** Проверяет name и amount ответа через `assertThat()`.
+
+**Метод:** `assertErrorResponse(ResponseEntity<?> response, int expectedStatus, String expectedTitle)` → `void`
+**Принимает:** `ResponseEntity<?>`, `int`, `String`
+**Логика:** Проверяет статус и title ошибки.
+
+> **Задание:** Создать вспомогательные ассерты для уменьшения дублирования в тестах.
 
 ---
 
@@ -237,97 +234,79 @@ verify(repository).save(captor.capture());
 
 ## 4. Тесты контроллеров (@WebMvcTest)
 
-### 4.1. Создание автоплатежа
+### 4.1. Тест создания автоплатежа
 
-```java
-@WebMvcTest(AutoPaymentController.class)
-class AutoPaymentControllerCreateTest {
-    @Autowired
-    private MockMvc mockMvc;
+**ТЗ на тест контроллера:**
 
-    @MockBean
-    private AutoPaymentService service;
+**Класс:** `AutoPaymentControllerCreateTest`
+**Пакет:** `com.auto_payments.test.unit.controller`
+**Аннотации:** `@WebMvcTest(AutoPaymentController.class)`
+**Зависимости:** `MockMvc`, `@MockBean AutoPaymentService`
+**Метод:** `shouldCreateAutoPayment()` → `void`
+**Логика:**
+1. Мокировать `service.create(any())` → вернуть `AutoPaymentResponse`
+2. Отправить POST `/api/v1/auto-payments` с JSON телом
+3. Проверить: `status().isCreated()`, `jsonPath("$.id").isNotEmpty()`, `jsonPath("$.name").value(...)`
+4. Проверить заголовок `Location`
 
-    @Test
-    @DisplayName("Should create auto payment - 201 Created")
-    void shouldCreateAutoPayment() throws Exception {
-        // Arrange
-        String requestJson = """
-            {
-                "name": "Оплата подписки",
-                "amount": 299.99,
-                "currency": "RUB",
-                "period": "MONTH",
-                "dayOfMonth": 15,
-                "hourOfDay": 10
-            }
-            """;
+---
 
-        AutoPaymentResponse response = new AutoPaymentResponse();
-        response.setId("550e8400-...");
-        response.setName("Оплата подписки");
+### 4.2. Тест валидации
 
-        given(service.create(any())).willReturn(response);
+**Таз на тест валидации:**
 
-        // Act & Assert
-        mockMvc.perform(post("/api/v1/auto-payments")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(requestJson))
-            .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.id").isNotEmpty())
-            .andExpect(jsonPath("$.name").value("Оплата подписки"))
-            .andExpect(header().stringValues("Location", "/api/v1/auto-payments/550e8400-..."));
-    }
-}
-```
+**Метод:** `shouldReturn422ForInvalidPayment()` → `void`
+**Логика:**
+1. Отправить POST с невалидным телом (name="", amount=0, currency="INVALID")
+2. Проверить: `status().isUnprocessableEntity()`, `jsonPath("$.status").value(422)`, `jsonPath("$.errors").isArray()`
 
-### 4.2. Валидация
+---
 
-```java
-@Test
-@DisplayName("Should return 422 for invalid auto payment")
-void shouldReturn422ForInvalidPayment() throws Exception {
-    String requestJson = """
-        {
-            "name": "",
-            "amount": 0,
-            "currency": "INVALID"
-        }
-        """;
+### 4.3. Тест пагинированного списка
 
-    mockMvc.perform(post("/api/v1/auto-payments")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(requestJson))
-        .andExpect(status().isUnprocessableEntity())
-        .andExpect(jsonPath("$.status").value(422))
-        .andExpect(jsonPath("$.errors").isArray())
-        .andExpect(jsonPath("$.errors[0].field").value("name"));
-}
-```
+**Таз на тест пагинации:**
 
-### 4.3. Получение списка с пагинацией
+**Метод:** `shouldReturnPaginatedAutoPayments()` → `void`
+**Логика:**
+1. Мокировать `service.findAll(any())` → вернуть `Page<AutoPaymentResponse>`
+2. Отправить GET `/api/v1/auto-payments?page=0&size=20&sort=createdAt:DESC`
+3. Проверить: `status().isOk()`, `jsonPath("$.content").isArray()`, `jsonPath("$.page.number").value(0)`
 
-```java
-@Test
-@DisplayName("Should return paginated auto payments")
-void shouldReturnPaginatedAutoPayments() throws Exception {
-    Page<AutoPaymentResponse> page = Page.of(
-        List.of(new AutoPaymentResponse()),
-        new PageRequest(0, 20, Sort.by("createdAt").descending())
-    );
-    given(service.findAll(any())).willReturn(page);
+---
 
-    mockMvc.perform(get("/api/v1/auto-payments")
-            .param("page", "0")
-            .param("size", "20")
-            .param("sort", "createdAt:DESC"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.content").isArray())
-        .andExpect(jsonPath("$.page.number").value(0))
-        .andExpect(jsonPath("$.page.size").value(20))
-        .andExpect(jsonPath("$.page.totalElements").value(1));
-}
-```
+### 4.4. Тест получения по ID
+
+**Таз на тест получения по ID:**
+
+**Метод:** `shouldReturnAutoPaymentById()` → `void`
+**Логика:**
+1. Мокировать `service.findById("id")` → вернуть `AutoPaymentResponse`
+2. Отправить GET `/api/v1/auto-payments/{id}`
+3. Проверить: `status().isOk()`, тело ответа совпадает с моком
+
+**Метод:** `shouldReturn404ForNonExistentPayment()` → `void`
+**Логика:**
+1. Мокировать `service.findById("nonexistent")` → `willThrow(ResourceNotFoundException.class)`
+2. Отправить GET → проверить `status().isNotFound()`
+
+---
+
+### 4.5. Тест удаления
+
+**Таз на тест удаления:**
+
+**Метод:** `shouldDeleteAutoPayment()` → `void`
+**Логика:**
+1. Мокировать `service.delete("id")` → `willReturn(void)`
+2. Отправить DELETE `/api/v1/auto-payments/{id}`
+3. Проверить: `status().isNoContent()`
+
+**Метод:** `shouldReturn409ForDeletingActivePayment()` → `void`
+**Логика:**
+1. Мокировать `service.delete("id")` → `willThrow(ConflictException.class)`
+2. Отправить DELETE → проверить `status().isConflict()`
+
+> **Задание:** Создать все тесты контроллера по ТЗ выше.
 
 ---
 
@@ -339,48 +318,27 @@ void shouldReturnPaginatedAutoPayments() throws Exception {
 
 ### 5.1. Unit тест сервиса
 
-```java
-@ExtendWith(MockitoExtension.class)
-class AutoPaymentServiceTest {
-    @Mock
-    private AutoPaymentRepository repository;
+**Таз на unit-тест сервиса:**
 
-    @Mock
-    private ApplicationEventPublisher eventPublisher;
+**Класс:** `AutoPaymentServiceTest`
+**Пакет:** `com.auto_payments.test.unit.service`
+**Аннотации:** `@ExtendWith(MockitoExtension.class)`
+**Mock поля:** `AutoPaymentRepository`, `ApplicationEventPublisher`
+**Inject поля:** `AutoPaymentService`
 
-    @InjectMocks
-    private AutoPaymentService service;
+**Метод 1:** `shouldCreateAutoPaymentAndPublishEvent()` → `void`
+**Логика:**
+1. Мокировать `repository.save(any())` → вернуть сохранённый `AutoPayment`
+2. Вызвать `service.create(request)`
+3. Проверить: `response.getId()` не null, `repository.save()` вызван 1 раз, `eventPublisher.publishEvent()` вызван 1 раз
 
-    @Test
-    @DisplayName("Should create auto payment and publish event")
-    void shouldCreateAutoPaymentAndPublishEvent() {
-        // Arrange
-        AutoPaymentCreateRequest request = createValidRequest();
-        AutoPayment savedPayment = new AutoPayment();
-        savedPayment.setId("550e8400-...");
+**Метод 2:** `shouldThrowExceptionForNonExistentPayment()` → `void`
+**Логика:**
+1. Мокировать `repository.findById("nonexistent")` → `Optional.empty()`
+2. Вызвать `service.findById("nonexistent")`
+3. Проверить: бросается `ResourceNotFoundException` с сообщением "AutoPayment not found"
 
-        given(repository.save(any())).willReturn(savedPayment);
-
-        // Act
-        AutoPaymentResponse response = service.create(request);
-
-        // Assert
-        assertThat(response.getId()).isEqualTo("550e8400-...");
-        verify(repository, times(1)).save(any());
-        verify(eventPublisher, times(1)).publishEvent(any(AutoPaymentCreatedEvent.class));
-    }
-
-    @Test
-    @DisplayName("Should throw exception for non-existent payment")
-    void shouldThrowExceptionForNonExistentPayment() {
-        given(repository.findById("nonexistent")).willReturn(Optional.empty());
-
-        assertThatThrownBy(() -> service.findById("nonexistent"))
-            .isInstanceOf(ResourceNotFoundException.class)
-            .hasMessageContaining("AutoPayment not found");
-    }
-}
-```
+> **Задание:** Создать unit-тест сервиса с `@MockitoExtension`, проверить создание и ошибку NotFound.
 
 ---
 
@@ -391,75 +349,38 @@ class AutoPaymentServiceTest {
 
 ## 6. Тесты репозиториев (@DataJpaTest)
 
-### 6.1. Basic tests
+### 6.1. Basic repository tests
 
-```java
-@DataJpaTest
-class AutoPaymentRepositoryTest {
-    @Autowired
-    private AutoPaymentRepository repository;
+**Таз на тесты репозитория:**
 
-    @Test
-    @DisplayName("Should save and find auto payment")
-    void shouldSaveAndFindAutoPayment() {
-        // Arrange
-        AutoPayment payment = new AutoPayment();
-        payment.setName("Оплата подписки");
-        payment.setAmount(new BigDecimal("299.99"));
-        payment.setCurrency("RUB");
-        payment.setPeriod(Period.MONTH);
-        payment.setStatus(AutoPaymentStatus.ACTIVE);
+**Класс:** `AutoPaymentRepositoryTest`
+**Пакет:** `com.auto_payments.test.unit.repository`
+**Аннотации:** `@DataJpaTest`
+**Зависимости:** `AutoPaymentRepository`
 
-        // Act
-        AutoPayment saved = repository.save(payment);
-        Optional<AutoPayment> found = repository.findById(saved.getId());
+**Метод 1:** `shouldSaveAndFindAutoPayment()` → `void`
+**Логика:** Создать `AutoPayment` → сохранить → найти по ID → проверить name
 
-        // Assert
-        assertThat(found).isPresent();
-        assertThat(found.get().getName()).isEqualTo("Оплата подписки");
-    }
+**Метод 2:** `shouldFindByStatus()` → `void`
+**Логика:** Сохранить 2 платежа (ACTIVE, PAUSED) → найти по ACTIVE → проверить `hasSize(1)`
 
-    @Test
-    @DisplayName("Should find by status")
-    void shouldFindByStatus() {
-        repository.save(createPayment(ACTIVE));
-        repository.save(createPayment(PAUSED));
+**Метод 3:** `shouldFindByStatusAndPeriod()` → `void`
+**Логика:** Сохранить 3 платежа → найти по статусу+периоду → проверить `hasSize(1)`
 
-        List<AutoPayment> result = repository.findByStatus(ACTIVE);
-        assertThat(result).hasSize(1);
-    }
-
-    @Test
-    @DisplayName("Should find by status and period")
-    void shouldFindByStatusAndPeriod() {
-        repository.save(createPayment(ACTIVE, MONTH));
-        repository.save(createPayment(ACTIVE, WEEK));
-        repository.save(createPayment(PAUSED, MONTH));
-
-        List<AutoPayment> result = repository.findByStatusAndPeriod(ACTIVE, MONTH);
-        assertThat(result).hasSize(1);
-    }
-}
-```
+---
 
 ### 6.2. Specification tests
 
-```java
-@Test
-@DisplayName("Should find with combined specifications")
-void shouldFindWithCombinedSpecifications() {
-    repository.save(createPayment(ACTIVE, MONTH, new BigDecimal("299.99")));
-    repository.save(createPayment(ACTIVE, WEEK, new BigDecimal("499.99")));
-    repository.save(createPayment(PAUSED, MONTH, new BigDecimal("299.99")));
+**Таз на тест спецификаций:**
 
-    Specification<AutoPayment> spec = Specification
-        .where(hasStatus(ACTIVE))
-        .and(hasAmountBetween(new BigDecimal("100"), new BigDecimal("500")));
+**Метод:** `shouldFindWithCombinedSpecifications()` → `void`
+**Логика:**
+1. Сохранить 3 платежа (ACTIVE/MONTH/299.99, ACTIVE/WEEK/499.99, PAUSED/MONTH/299.99)
+2. Создать `Specification.where(hasStatus(ACTIVE)).and(hasAmountBetween(100, 500))`
+3. Вызвать `repository.findAll(spec, PageRequest.of(0, 10))`
+4. Проверить `getTotalElements() == 1`
 
-    Page<AutoPayment> result = repository.findAll(spec, PageRequest.of(0, 10));
-    assertThat(result.getTotalElements()).isEqualTo(1);
-}
-```
+> **Задание:** Создать все тесты репозитория по ТЗ выше.
 
 ---
 
@@ -470,45 +391,57 @@ void shouldFindWithCombinedSpecifications() {
 
 ## 7. Integration Testing (@SpringBootTest)
 
-### 7.1. Full context test
+### 7.1. Integration test — полный CRUD flow
 
-```java
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class AutoPaymentIntegrationTest {
-    @Autowired
-    private TestRestTemplate restTemplate;
+**Таз на интеграционный тест:**
 
-    @Autowired
-    private AutoPaymentRepository repository;
+**Класс:** `AutoPaymentIntegrationTest`
+**Пакет:** `com.auto_payments.test.integration`
+**Аннотации:** `@SpringBootTest(webEnvironment = RANDOM_PORT)`, `@AutoConfigureTestDatabase`
+**Зависимости:** `TestRestTemplate`, `AutoPaymentRepository`
 
-    @Test
-    @DisplayName("Full flow: create, find, update, delete")
-    void fullFlowTest() {
-        // Create
-        AutoPaymentResponse created = restTemplate.postForObject(
-            "/api/v1/auto-payments", createRequest(), AutoPaymentResponse.class);
-        assertThat(created).isNotNull();
-        assertThat(created.getId()).isNotNull();
+**Метод:** `fullFlowTest()` → `void`
+**Логика:**
+1. **Create:** POST `/api/v1/auto-payments` → проверить что `created != null` и `created.id != null`
+2. **Find:** GET `/api/v1/auto-payments/{id}` → проверить что `found.name == created.name`
+3. **Update:** PUT `/api/v1/auto-payments/{id}` с обновлённым телом → проверить 200 OK
+4. **Delete:** DELETE `/api/v1/auto-payments/{id}` → проверить 204 No Content
+5. **Verify:** GET `/api/v1/auto-payments/{id}` → проверить 404 Not Found
 
-        // Find
-        AutoPaymentResponse found = restTemplate.getForObject(
-            "/api/v1/auto-payments/{id}", AutoPaymentResponse.class, created.getId());
-        assertThat(found.getName()).isEqualTo(created.getName());
+> **Задание:** Создать интеграционный тест с полным CRUD flow через `TestRestTemplate`.
 
-        // Update
-        restTemplate.put("/api/v1/auto-payments/{id}", updateRequest(), created.getId());
+---
 
-        // Delete
-        restTemplate.delete("/api/v1/auto-payments/{id}", created.getId());
+### 7.2. Тесты изменения статуса
 
-        // Verify deleted
-        assertThatExceptionOfType(HttpClientErrorException.class)
-            .isThrownBy(() -> restTemplate.getForObject(
-                "/api/v1/auto-payments/{id}", AutoPaymentResponse.class, created.getId()));
-    }
-}
-```
+**Таз на тест статуса:**
+
+**Метод:** `shouldTransitionFromActiveToPaused()` → `void`
+**Логика:**
+1. Создать автоплатёж (POST)
+2. Изменить статус на PAUSED (PATCH `/api/v1/auto-payments/{id}/status`)
+3. Проверить 200 OK с новым статусом
+
+**Метод:** `shouldRejectInvalidStatusTransition()` → `void`
+**Логика:**
+1. Создать автоплатёж
+2. Попытаться перейти ACTIVE → COMPLETED (недопустимо)
+3. Проверить 422 Unprocessable Entity
+
+---
+
+### 7.3. Тесты операций
+
+**Таз на тесты операций:**
+
+**Метод:** `shouldGetOperationsForAutoPayment()` → `void`
+**Логика:**
+1. Создать автоплатёж
+2. Создать операцию (POST `/api/v1/auto-payments/{id}/operations`)
+3. Получить операции (GET `/api/v1/auto-payments/{id}/operations`)
+4. Проверить что операции возвращены с правильной пагинацией
+
+> **Задание:** Создать все интеграционные тесты по ТЗ выше.
 
 ---
 
@@ -521,40 +454,80 @@ class AutoPaymentIntegrationTest {
 
 ### 8.1. PostgreSQL Test Container
 
-```java
-@TestConfiguration
-@DynamicPropertySource
-class TestcontainersConfig {
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16")
-        .withDatabaseName("autopayments_test")
-        .withUsername("test")
-        .withPassword("test");
+**ТЗ на конфигурацию TestContainers:**
 
-    @StaticInitBeforeAll
-    static void setup() {
-        postgres.start();
-    }
+**Класс:** `TestcontainersConfig`
+**Пакет:** `com.auto_payments.test.integration`
+**Аннотации:** `@TestConfiguration`, `@DynamicPropertySource`
+**Static поле:** `PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16")`
+**Настройка контейнера:**
+- `withDatabaseName("autopayments_test")`
+- `withUsername("test")`
+- `withPassword("test")`
 
-    @DynamicPropertySource
-    static void properties(Supplier<DynamicPropertyRegistry> registry) {
-        registry.get().add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.get().add("spring.datasource.username", postgres::getUsername);
-        registry.get().add("spring.datasource.password", postgres::getPassword);
-    }
-}
-```
+**Метод:** `properties(DynamicPropertyRegistry registry)` → `void`
+**Аннотация:** `@DynamicPropertySource`
+**Логика:** Регистрирует свойства:
+- `spring.datasource.url` → `postgres::getJdbcUrl`
+- `spring.datasource.username` → `postgres::getUsername`
+- `spring.datasource.password` → `postgres::getPassword`
+
+---
 
 ### 8.2. Redis Test Container
 
-```java
-static RedisContainer redis = new RedisContainer("redis:7-alpine");
+**Таз на конфигурацию Redis TestContainer:**
 
-@DynamicPropertySource
-static void redisProperties(DynamicPropertyRegistry registry) {
-    registry.add("spring.data.redis.host", redis::getHost);
-    registry.add("spring.data.redis.port", redis::getFirstMappedPort);
-}
-```
+**Static поле:** `RedisContainer redis = new RedisContainer("redis:7-alpine")`
+
+**Метод:** `redisProperties(DynamicPropertyRegistry registry)` → `void`
+**Аннотация:** `@DynamicPropertySource`
+**Логика:** Регистрирует свойства:
+- `spring.data.redis.host` → `redis::getHost`
+- `spring.data.redis.port` → `redis::getFirstMappedPort`
+
+> **Задание:** Создать `@TestConfiguration` классы с TestContainers для PostgreSQL и Redis.
+
+---
+
+### 8.3. WireMock для внешних API
+
+**Таз на `WireMockConfig`:**
+
+**Класс:** `WireMockConfig`
+**Пакет:** `com.auto_payments.test.wiremock`
+**Аннотации:** `@TestConfiguration`
+**Метод:** `wireMockServer()` → `WireMockServer`
+**Возвращает:** настроенный `WireMockServer` на случайном порту
+
+**Метод:** `wireMockProperties(DynamicPropertyRegistry registry, WireMockServer server)` → `void`
+**Аннотация:** `@DynamicPropertySource`
+**Логика:** Регистрирует `http.server.base-url` → `server::baseUrl`
+
+> **Задание:** Создать конфигурацию WireMock для мокирования внешних HTTP API.
+
+---
+
+### 8.4. TestDataFactory
+
+**Таз на `TestDataFactory`:**
+
+**Класс:** `TestDataFactory`
+**Пакет:** `com.auto_payments.test.util`
+
+**Метод:** `createValidAutoPayment()` → `AutoPayment`
+**Возвращает:** валидный `AutoPayment` с UUID, name, amount, currency, period, status, timestamps
+
+**Метод:** `createValidAutoPaymentCreateRequest()` → `AutoPaymentCreateRequest`
+**Возвращает:** валидный DTO для создания
+
+**Метод:** `createValidOperation()` → `Operation`
+**Возвращает:** валидную `Operation` с autoPaymentId, amount, currency, status, executedAt
+
+**Метод:** `createRandomUUID()` → `String`
+**Возвращает:** случайный UUID v4
+
+> **Задание:** Создать утилиту для генерации тестовых данных.
 
 ---
 
